@@ -227,6 +227,9 @@ namespace Persistence.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("varchar(2000)");
 
+                    b.Property<Guid?>("ImpedidoEEstadoPorUsuarioId")
+                        .HasColumnType("char(36)");
+
                     b.Property<bool>("LancadoEEstado")
                         .IsConcurrencyToken()
                         .HasColumnType("tinyint(1)");

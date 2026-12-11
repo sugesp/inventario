@@ -839,6 +839,7 @@ public class ItemInventariadoService : IItemInventariadoService
 
         var motivo = ValidateJustificativa(justificativa);
         entity.MotivoImpedimentoEEstado = impedido ? motivo : null;
+        entity.ImpedidoEEstadoPorUsuarioId = impedido ? usuarioId : null;
         if (!impedido)
         {
             entity.MotivoUltimaReversaoImpedimentoEEstado = motivo;

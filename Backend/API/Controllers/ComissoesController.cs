@@ -41,6 +41,14 @@ public class ComissoesController : ControllerBase
     }
 
     [Authorize(Roles = "Administrador")]
+    [HttpGet("{id:guid}/estatisticas")]
+    public async Task<ActionResult<ComissaoEstatisticasDto>> GetEstatisticas(Guid id, CancellationToken cancellationToken)
+    {
+        var estatisticas = await _service.GetEstatisticasAsync(id, cancellationToken);
+        return estatisticas is null ? NotFound() : Ok(estatisticas);
+    }
+
+    [Authorize(Roles = "Administrador")]
     [HttpPost]
     public async Task<ActionResult<ComissaoDto>> Create(
         [FromBody] ComissaoCreateUpdateDto dto,

@@ -100,6 +100,7 @@
         <div class="col-12">
           <div class="comissao-tabs">
             <button class="comissao-tab" type="button" [class.active]="activeTab === 'resumo'" (click)="setActiveTab('resumo')">Resumo</button>
+            <button *ngIf="authService.isAdmin" class="comissao-tab" type="button" [class.active]="activeTab === 'estatisticas'" (click)="setActiveTab('estatisticas')">Estatísticas</button>
             <button class="comissao-tab" type="button" [class.active]="activeTab === 'membros'" (click)="setActiveTab('membros')">Membros</button>
             <button class="comissao-tab" type="button" [class.active]="activeTab === 'locais'" (click)="setActiveTab('locais')">Locais</button>
             <button class="comissao-tab" type="button" [class.active]="activeTab === 'laudos'" (click)="setActiveTab('laudos')">Laudos</button>
@@ -174,30 +175,88 @@
               <div class="inventory-progress" aria-live="polite">
                 <div class="inventory-progress-heading">
                   <div>
-                    <strong>Itens lançados no E-Estado</strong>
+                    <strong>Progresso no E-Estado</strong>
                     <span>
-                      {{ quantidadeItensLancadosEEstado | number:'1.0-0':'pt-BR' }} de
-                      {{ itensInventariadosDaComissao.length | number:'1.0-0':'pt-BR' }} itens inventariados —
-                      {{ percentualItensLancadosEEstado | number:'1.2-2':'pt-BR' }}%
+                      {{ quantidadeItensTratadosEEstado | number:'1.0-0':'pt-BR' }} de
+                      {{ comissaoEmEdicao.quantidadeItensLocalizados | number:'1.0-0':'pt-BR' }} itens localizados —
+                      {{ percentualDosItensLocalizados(quantidadeItensTratadosEEstado) | number:'1.2-2':'pt-BR' }}%
                     </span>
                   </div>
                   <span class="inventory-progress-remaining">
-                    {{ itensInventariadosDaComissao.length - quantidadeItensLancadosEEstado | number:'1.0-0':'pt-BR' }} pendente(s)
+                    {{ comissaoEmEdicao.quantidadeItensLocalizados - quantidadeItensTratadosEEstado | number:'1.0-0':'pt-BR' }} pendente(s)
                   </span>
                 </div>
                 <div
-                  class="inventory-progress-track"
+                  class="inventory-progress-track inventory-progress-track-segmented"
                   role="progressbar"
-                  aria-label="Percentual de itens inventariados lançados no E-Estado"
+                  aria-label="Percentual de itens localizados lançados ou impedidos no E-Estado"
                   aria-valuemin="0"
                   aria-valuemax="100"
-                  [attr.aria-valuenow]="percentualItensLancadosEEstado"
-                  [attr.aria-valuetext]="(quantidadeItensLancadosEEstado | number:'1.0-0':'pt-BR') + ' de ' + (itensInventariadosDaComissao.length | number:'1.0-0':'pt-BR') + ' itens inventariados lançados no E-Estado'"
+                  [attr.aria-valuenow]="percentualDosItensLocalizados(quantidadeItensTratadosEEstado)"
                 >
-                  <span class="inventory-progress-bar" [style.width.%]="percentualItensLancadosEEstado"></span>
+                  <span class="inventory-progress-bar" [style.width.%]="percentualDosItensLocalizados(quantidadeItensLancadosEEstado)"></span>
+                  <span class="inventory-progress-bar inventory-progress-bar-impedidos" [style.width.%]="percentualDosItensLocalizados(quantidadeItensImpedidosEEstado)"></span>
+                </div>
+                <div class="inventory-progress-legend">
+                  <span>
+                    <i aria-hidden="true"></i>
+                    {{ quantidadeItensLancadosEEstado | number:'1.0-0':'pt-BR' }} lançados
+                    ({{ percentualDosItensLocalizados(quantidadeItensLancadosEEstado) | number:'1.2-2':'pt-BR' }}%)
+                  </span>
+                  <span>
+                    <i class="inventory-progress-bar-impedidos" aria-hidden="true"></i>
+                    {{ quantidadeItensImpedidosEEstado | number:'1.0-0':'pt-BR' }} impedidos
+                    ({{ percentualDosItensLocalizados(quantidadeItensImpedidosEEstado) | number:'1.2-2':'pt-BR' }}%)
+                  </span>
                 </div>
               </div>
             </div>
+        </div>
+
+        <div class="col-12" *ngIf="activeTab === 'estatisticas' && authService.isAdmin">
+          <div class="section-card">
+            <p *ngIf="loadingEstatisticas" role="status" class="mb-0">Carregando estatísticas...</p>
+            <div *ngIf="erroEstatisticas" role="alert">
+              <p>Não foi possível carregar as estatísticas desta comissão.</p>
+              <button class="btn btn-outline-primary" type="button" (click)="loadEstatisticas()">Tentar novamente</button>
+            </div>
+            <div class="commission-rankings" *ngIf="estatisticas as dados">
+              <section aria-labelledby="ranking-eestado">
+                <h3 id="ranking-eestado" class="h6">Lançamentos e impedimentos no E-Estado</h3>
+                <p class="section-card-hint">Ordenado pelo total de itens atualmente lançados ou impedidos.</p>
+                <p *ngIf="!dados.eEstado.length" class="mb-0">Nenhum lançamento ou impedimento registrado.</p>
+                <div class="table-responsive" *ngIf="dados.eEstado.length">
+                  <table class="table table-sm mb-0" aria-labelledby="ranking-eestado">
+                    <thead><tr><th scope="col">Usuário</th><th scope="col" class="text-end">Lançados</th><th scope="col" class="text-end">Impedidos</th><th scope="col" class="text-end">Total</th></tr></thead>
+                    <tbody>
+                      <tr *ngFor="let linha of dados.eEstado">
+                        <th scope="row">{{ linha.nome }}</th>
+                        <td class="text-end">{{ linha.lancados | number:'1.0-0':'pt-BR' }}</td>
+                        <td class="text-end">{{ linha.impedidos | number:'1.0-0':'pt-BR' }}</td>
+                        <td class="text-end fw-bold">{{ linha.total | number:'1.0-0':'pt-BR' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+              <section aria-labelledby="ranking-localizacao">
+                <h3 id="ranking-localizacao" class="h6">Localização de bens</h3>
+                <p class="section-card-hint">Cada tombamento do E-Estado conta para o responsável pelo primeiro registro.</p>
+                <p *ngIf="!dados.localizacao.length" class="mb-0">Nenhum bem localizado com tombamento do E-Estado.</p>
+                <div class="table-responsive" *ngIf="dados.localizacao.length">
+                  <table class="table table-sm mb-0" aria-labelledby="ranking-localizacao">
+                    <thead><tr><th scope="col">Usuário</th><th scope="col" class="text-end">Bens localizados</th></tr></thead>
+                    <tbody>
+                      <tr *ngFor="let linha of dados.localizacao">
+                        <th scope="row">{{ linha.nome }}</th>
+                        <td class="text-end fw-bold">{{ linha.localizados | number:'1.0-0':'pt-BR' }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+          </div>
         </div>
 
         <div class="col-12 laudos-content" *ngIf="activeTab === 'laudos'">

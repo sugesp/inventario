@@ -14,12 +14,19 @@ export interface Comissao {
   ano: number;
   quantidadeItensEsperados: number;
   quantidadeItensLocalizados: number;
+  quantidadeItensLocalizadosLancados?: number;
+  quantidadeItensLocalizadosImpedidos?: number;
   quantidadeItensRestantes: number;
   percentualProgresso: number;
   status: 'Ativa' | 'Inativa';
   presidenteId: string;
   presidenteNome: string;
   membros: ComissaoMembro[];
+}
+
+export interface ComissaoEstatisticas {
+  eEstado: Array<{ nome: string; lancados: number; impedidos: number; total: number }>;
+  localizacao: Array<{ nome: string; localizados: number }>;
 }
 
 export interface ComissaoPayload {

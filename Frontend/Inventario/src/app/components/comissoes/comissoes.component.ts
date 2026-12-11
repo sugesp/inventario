@@ -7,7 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../auth/auth.service';
 import { UserSummary } from '../../auth/auth.model';
-import { Comissao, ComissaoPayload } from '../../contracts/comissao.model';
+import { Comissao, ComissaoEstatisticas, ComissaoPayload } from '../../contracts/comissao.model';
 import { ComissaoService } from '../../contracts/comissao.service';
 import { InconsistenciaInventario, ItemInventariado, ItemInventariadoMovimentacaoLocal, ItemInventarioFoto } from '../../contracts/item-inventariado.model';
 import { ItemInventariadoService } from '../../contracts/item-inventariado.service';
@@ -16,7 +16,7 @@ import { LocalService } from '../../contracts/local.service';
 import { PageParams } from '../../shared/pagination.model';
 import { SearchableSelectOption } from '../shared/searchable-select/searchable-select.component';
 
-type ComissaoTab = 'resumo' | 'membros' | 'locais' | 'laudos' | 'inconsistencias' | 'sem-tombamento-eestado' | 'sem-tombamento' | 'excluidos' | 'correcoes-local';
+type ComissaoTab = 'resumo' | 'estatisticas' | 'membros' | 'locais' | 'laudos' | 'inconsistencias' | 'sem-tombamento-eestado' | 'sem-tombamento' | 'excluidos' | 'correcoes-local';
 type RelatorioItensSemTombamentoTipo = 'eestado' | 'nenhum';
 type RelatorioComissaoTipo = 'geral' | 'local';
 type RelatorioFormato = 'pdf' | 'csv';
@@ -71,6 +71,9 @@ export class ComissoesComponent implements OnInit, OnDestroy {
   editingId: string | null = null;
   editingLocalId: string | null = null;
   activeTab: ComissaoTab = 'resumo';
+  estatisticas: ComissaoEstatisticas | null = null;
+  loadingEstatisticas = false;
+  erroEstatisticas = false;
   itensInventariados: ItemInventariado[] = [];
   itensExcluidos: ItemInventariado[] = [];
   movimentacoesLocal: ItemInventariadoMovimentacaoLocal[] = [];
@@ -263,16 +266,20 @@ export class ComissoesComponent implements OnInit, OnDestroy {
   }
 
   get quantidadeItensLancadosEEstado(): number {
-    return this.itensInventariadosDaComissao.filter((item) => item.lancadoEEstado).length;
+    return this.comissaoEmEdicao?.quantidadeItensLocalizadosLancados ?? 0;
   }
 
-  get percentualItensLancadosEEstado(): number {
-    const totalItensInventariados = this.itensInventariadosDaComissao.length;
-    if (totalItensInventariados === 0) {
-      return 0;
-    }
+  get quantidadeItensImpedidosEEstado(): number {
+    return this.comissaoEmEdicao?.quantidadeItensLocalizadosImpedidos ?? 0;
+  }
 
-    return this.quantidadeItensLancadosEEstado / totalItensInventariados * 100;
+  get quantidadeItensTratadosEEstado(): number {
+    return this.quantidadeItensLancadosEEstado + this.quantidadeItensImpedidosEEstado;
+  }
+
+  percentualDosItensLocalizados(quantidade: number): number {
+    const localizados = this.comissaoEmEdicao?.quantidadeItensLocalizados ?? 0;
+    return localizados > 0 ? quantidade / localizados * 100 : 0;
   }
 
   loadComissoes(): void {
@@ -625,10 +632,16 @@ export class ComissoesComponent implements OnInit, OnDestroy {
   }
 
   setActiveTab(tab: ComissaoTab): void {
+    if (tab === 'estatisticas' && !this.authService.isAdmin) {
+      return;
+    }
+
     this.activeTab = tab;
     if (tab === 'resumo') {
       this.loadItensInventariadosComissao();
       this.loadInconsistenciasInventario();
+    } else if (tab === 'estatisticas') {
+      this.loadEstatisticas();
     } else if (tab === 'inconsistencias') {
       this.loadInconsistenciasInventario();
       this.loadItensInventariadosComissao();
@@ -639,6 +652,31 @@ export class ComissoesComponent implements OnInit, OnDestroy {
     } else if (tab === 'correcoes-local') {
       this.loadMovimentacoesLocal();
     }
+  }
+
+  loadEstatisticas(): void {
+    const id = this.editingId;
+    if (!id || !this.authService.isAdmin) {
+      return;
+    }
+
+    this.estatisticas = null;
+    this.erroEstatisticas = false;
+    this.loadingEstatisticas = true;
+    this.comissaoService.getEstatisticas(id).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (estatisticas) => {
+        if (this.editingId === id) {
+          this.estatisticas = estatisticas;
+          this.loadingEstatisticas = false;
+        }
+      },
+      error: () => {
+        if (this.editingId === id) {
+          this.erroEstatisticas = true;
+          this.loadingEstatisticas = false;
+        }
+      },
+    });
   }
 
   loadMovimentacoesLocal(): void {

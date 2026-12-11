@@ -473,6 +473,52 @@
   transition: width 0.25s ease;
 }
 
+.inventory-progress-track-segmented {
+  display: flex;
+}
+
+.inventory-progress-track-segmented .inventory-progress-bar {
+  border-radius: 0;
+}
+
+.inventory-progress-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.inventory-progress-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inventory-progress-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #198754;
+}
+
+.inventory-progress-bar-impedidos,
+.inventory-progress-legend .inventory-progress-bar-impedidos {
+  background: #b44c20;
+}
+
+.commission-rankings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+
+.commission-rankings section {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #d8e2ef;
+  border-radius: 14px;
+  background: #fff;
+}
+
 .inconsistencia-summary {
   display: flex;
   flex-wrap: wrap;

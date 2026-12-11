@@ -11,6 +11,7 @@ public class ComissaoService : IComissaoService
     private const string StatusAtiva = "Ativa";
     private const string StatusInativa = "Inativa";
     private readonly AppDbContext _context;
+    private readonly record struct TotaisItensLocalizados(int Localizados, int Lancados, int Impedidos);
 
     public ComissaoService(AppDbContext context)
     {
@@ -60,6 +61,66 @@ public class ComissaoService : IComissaoService
 
         var quantidadeItensLocalizados = await GetQuantidadeItensLocalizadosAsync(entity.Id, cancellationToken);
         return MapToDto(entity, quantidadeItensLocalizados);
+    }
+
+    public async Task<ComissaoEstatisticasDto?> GetEstatisticasAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        if (!await _context.Comissoes.AnyAsync(x => x.Id == id && x.DeletedAt == null, cancellationToken))
+        {
+            return null;
+        }
+
+        var itens = await _context.ItensInventariados
+            .AsNoTracking()
+            .Where(x => x.ComissaoId == id && x.DeletedAt == null)
+            .Select(x => new
+            {
+                x.Id,
+                x.CreatedAt,
+                x.TombamentoNovo,
+                x.UsuarioId,
+                x.LancadoEEstado,
+                x.LancadoEEstadoPorUsuarioId,
+                Impedido = x.MotivoImpedimentoEEstado != null,
+                x.ImpedidoEEstadoPorUsuarioId
+            })
+            .ToListAsync(cancellationToken);
+
+        var localizacoes = itens
+            .Select(x => new { Item = x, Tombamento = NormalizeTombamento(x.TombamentoNovo) })
+            .Where(x => x.Tombamento.Length > 0)
+            .GroupBy(x => x.Tombamento)
+            .Select(g => g.OrderBy(x => x.Item.CreatedAt).ThenBy(x => x.Item.Id).First().Item.UsuarioId)
+            .GroupBy(id => id)
+            .ToArray();
+
+        var registrosEEstado = itens
+            .Where(x => x.LancadoEEstado || x.Impedido)
+            .GroupBy(x => x.LancadoEEstado ? x.LancadoEEstadoPorUsuarioId : x.ImpedidoEEstadoPorUsuarioId)
+            .ToArray();
+
+        var usuarioIds = localizacoes.Select(g => g.Key)
+            .Concat(registrosEEstado.Where(g => g.Key.HasValue).Select(g => g.Key!.Value))
+            .Distinct()
+            .ToArray();
+        var nomes = await _context.Usuarios
+            .Where(x => usuarioIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, x => x.Nome, cancellationToken);
+
+        return new ComissaoEstatisticasDto(
+            registrosEEstado.Select(g => new ComissaoRankingEEstadoDto(
+                g.Key is Guid usuarioId ? nomes.GetValueOrDefault(usuarioId, "Usuário não encontrado") : "Autoria não registrada",
+                g.Count(x => x.LancadoEEstado),
+                g.Count(x => !x.LancadoEEstado && x.Impedido)))
+                .OrderByDescending(x => x.Total)
+                .ThenBy(x => x.Nome)
+                .ToArray(),
+            localizacoes.Select(g => new ComissaoRankingLocalizacaoDto(
+                nomes.GetValueOrDefault(g.Key, "Usuário não encontrado"),
+                g.Count()))
+                .OrderByDescending(x => x.Localizados)
+                .ThenBy(x => x.Nome)
+                .ToArray());
     }
 
     public Task<bool> IsPresidentAsync(Guid comissaoId, Guid usuarioId, CancellationToken cancellationToken = default)
@@ -319,7 +380,7 @@ public class ComissaoService : IComissaoService
         };
     }
 
-    private async Task<Dictionary<Guid, int>> GetQuantidadesItensLocalizadosAsync(
+    private async Task<Dictionary<Guid, TotaisItensLocalizados>> GetQuantidadesItensLocalizadosAsync(
         IEnumerable<Guid> comissaoIds,
         CancellationToken cancellationToken
     )
@@ -327,7 +388,7 @@ public class ComissaoService : IComissaoService
         var ids = comissaoIds.Distinct().ToArray();
         if (ids.Length == 0)
         {
-            return new Dictionary<Guid, int>();
+            return new Dictionary<Guid, TotaisItensLocalizados>();
         }
 
         var tombamentos = await _context.ItensInventariados
@@ -338,24 +399,42 @@ public class ComissaoService : IComissaoService
                 && ids.Contains(item.ComissaoId.Value)
                 && item.TombamentoNovo != string.Empty
             )
-            .Select(item => new { ComissaoId = item.ComissaoId!.Value, item.TombamentoNovo })
+            .Select(item => new
+            {
+                ComissaoId = item.ComissaoId!.Value,
+                item.TombamentoNovo,
+                item.LancadoEEstado,
+                Impedido = item.MotivoImpedimentoEEstado != null
+            })
             .ToListAsync(cancellationToken);
 
         return tombamentos
             .Select(item => new
             {
                 item.ComissaoId,
-                Tombamento = NormalizeTombamento(item.TombamentoNovo)
+                Tombamento = NormalizeTombamento(item.TombamentoNovo),
+                item.LancadoEEstado,
+                item.Impedido
             })
             .Where(item => !string.IsNullOrWhiteSpace(item.Tombamento))
+            .GroupBy(item => (item.ComissaoId, item.Tombamento))
+            .Select(group => new
+            {
+                group.Key.ComissaoId,
+                Lancado = group.Any(item => item.LancadoEEstado),
+                Impedido = group.Any(item => item.Impedido)
+            })
             .GroupBy(item => item.ComissaoId)
             .ToDictionary(
                 group => group.Key,
-                group => group.Select(item => item.Tombamento).Distinct().Count()
+                group => new TotaisItensLocalizados(
+                    group.Count(),
+                    group.Count(item => item.Lancado),
+                    group.Count(item => !item.Lancado && item.Impedido))
             );
     }
 
-    private async Task<int> GetQuantidadeItensLocalizadosAsync(
+    private async Task<TotaisItensLocalizados> GetQuantidadeItensLocalizadosAsync(
         Guid comissaoId,
         CancellationToken cancellationToken
     )
@@ -364,10 +443,10 @@ public class ComissaoService : IComissaoService
         return quantidades.GetValueOrDefault(comissaoId);
     }
 
-    private static ComissaoDto MapToDto(Comissao entity, int quantidadeItensLocalizados)
+    private static ComissaoDto MapToDto(Comissao entity, TotaisItensLocalizados totais)
     {
         var percentualProgresso = entity.QuantidadeItensEsperados > 0
-            ? Math.Round((decimal)quantidadeItensLocalizados / entity.QuantidadeItensEsperados * 100, 2)
+            ? Math.Round((decimal)totais.Localizados / entity.QuantidadeItensEsperados * 100, 2)
             : 0;
 
         return new ComissaoDto
@@ -375,8 +454,10 @@ public class ComissaoService : IComissaoService
             Id = entity.Id,
             Ano = entity.Ano,
             QuantidadeItensEsperados = entity.QuantidadeItensEsperados,
-            QuantidadeItensLocalizados = quantidadeItensLocalizados,
-            QuantidadeItensRestantes = Math.Max(0, entity.QuantidadeItensEsperados - quantidadeItensLocalizados),
+            QuantidadeItensLocalizados = totais.Localizados,
+            QuantidadeItensLocalizadosLancados = totais.Lancados,
+            QuantidadeItensLocalizadosImpedidos = totais.Impedidos,
+            QuantidadeItensRestantes = Math.Max(0, entity.QuantidadeItensEsperados - totais.Localizados),
             PercentualProgresso = percentualProgresso,
             Status = entity.Status,
             PresidenteId = entity.PresidenteId,

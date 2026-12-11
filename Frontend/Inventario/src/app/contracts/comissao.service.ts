@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, Subject, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Comissao, ComissaoPayload } from './comissao.model';
+import { Comissao, ComissaoEstatisticas, ComissaoPayload } from './comissao.model';
 
 @Injectable({ providedIn: 'root' })
 export class ComissaoService {
@@ -18,6 +18,10 @@ export class ComissaoService {
 
   getById(id: string): Observable<Comissao> {
     return this.http.get<Comissao>(`${this.baseUrl}/${id}`);
+  }
+
+  getEstatisticas(id: string): Observable<ComissaoEstatisticas> {
+    return this.http.get<ComissaoEstatisticas>(`${this.baseUrl}/${id}/estatisticas`);
   }
 
   getActive(): Observable<Comissao> {
