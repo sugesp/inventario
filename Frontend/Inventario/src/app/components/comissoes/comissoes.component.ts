@@ -632,7 +632,7 @@ export class ComissoesComponent implements OnInit, OnDestroy {
   }
 
   setActiveTab(tab: ComissaoTab): void {
-    if (tab === 'estatisticas' && !this.authService.isAdmin) {
+    if (tab === 'estatisticas' && !this.canManageCurrentComissao) {
       return;
     }
 
@@ -656,7 +656,7 @@ export class ComissoesComponent implements OnInit, OnDestroy {
 
   loadEstatisticas(): void {
     const id = this.editingId;
-    if (!id || !this.authService.isAdmin) {
+    if (!id || !this.canManageCurrentComissao) {
       return;
     }
 

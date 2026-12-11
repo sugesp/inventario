@@ -40,10 +40,15 @@ public class ComissoesController : ControllerBase
         return entity is null ? NotFound() : Ok(entity);
     }
 
-    [Authorize(Roles = "Administrador")]
+    [Authorize(Roles = "Administrador,Inventario,ControleInterno")]
     [HttpGet("{id:guid}/estatisticas")]
     public async Task<ActionResult<ComissaoEstatisticasDto>> GetEstatisticas(Guid id, CancellationToken cancellationToken)
     {
+        if (!User.IsInRole("Administrador") && !await _service.IsPresidentAsync(id, GetUsuarioId(), cancellationToken))
+        {
+            return Forbid();
+        }
+
         var estatisticas = await _service.GetEstatisticasAsync(id, cancellationToken);
         return estatisticas is null ? NotFound() : Ok(estatisticas);
     }

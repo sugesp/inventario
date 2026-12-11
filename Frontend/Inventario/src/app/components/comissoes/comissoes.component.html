@@ -100,7 +100,7 @@
         <div class="col-12">
           <div class="comissao-tabs">
             <button class="comissao-tab" type="button" [class.active]="activeTab === 'resumo'" (click)="setActiveTab('resumo')">Resumo</button>
-            <button *ngIf="authService.isAdmin" class="comissao-tab" type="button" [class.active]="activeTab === 'estatisticas'" (click)="setActiveTab('estatisticas')">Estatísticas</button>
+            <button *ngIf="canManageCurrentComissao" class="comissao-tab" type="button" [class.active]="activeTab === 'estatisticas'" (click)="setActiveTab('estatisticas')">Estatísticas</button>
             <button class="comissao-tab" type="button" [class.active]="activeTab === 'membros'" (click)="setActiveTab('membros')">Membros</button>
             <button class="comissao-tab" type="button" [class.active]="activeTab === 'locais'" (click)="setActiveTab('locais')">Locais</button>
             <button class="comissao-tab" type="button" [class.active]="activeTab === 'laudos'" (click)="setActiveTab('laudos')">Laudos</button>
@@ -213,7 +213,7 @@
             </div>
         </div>
 
-        <div class="col-12" *ngIf="activeTab === 'estatisticas' && authService.isAdmin">
+        <div class="col-12" *ngIf="activeTab === 'estatisticas' && canManageCurrentComissao">
           <div class="section-card">
             <p *ngIf="loadingEstatisticas" role="status" class="mb-0">Carregando estatísticas...</p>
             <div *ngIf="erroEstatisticas" role="alert">
