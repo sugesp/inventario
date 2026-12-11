@@ -50,10 +50,16 @@ export class ItemInventariadoService {
     });
   }
 
-  marcarLancamentoEEstado(itemId: string, lancado: boolean, justificativa?: string): Observable<ItemInventariado> {
+  marcarLancamentoEEstado(
+    itemId: string,
+    lancado: boolean,
+    justificativa?: string,
+    impedido?: boolean
+  ): Observable<ItemInventariado> {
     return this.http.post<ItemInventariado>(`${this.baseUrl}/${itemId}/lancamento-eestado`, {
       lancado,
       justificativa,
+      impedido,
     });
   }
 

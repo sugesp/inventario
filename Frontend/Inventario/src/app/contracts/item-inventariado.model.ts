@@ -53,6 +53,8 @@ export interface ItemInventariado {
   longitude?: number | null;
   precisaoLocalizacao?: number | null;
   lancadoEEstado: boolean;
+  motivoImpedimentoEEstado?: string | null;
+  motivoUltimaReversaoImpedimentoEEstado?: string | null;
   lancadoEEstadoPorUsuarioId?: string | null;
   lancadoEEstadoPorUsuarioNome?: string | null;
   lancadoEEstadoEm?: string | null;
@@ -172,5 +174,6 @@ export interface ConsultaTombamentoItemInventariado {
   estadoConservacao: string;
   justificativaInservivel: string;
   lancadoEEstado: boolean;
+  impedidoEEstado?: boolean;
   dataInventario: string;
 }

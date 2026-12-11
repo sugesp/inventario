@@ -66,7 +66,8 @@
         <label class="form-label">Filtrar por E-Estado</label>
         <select class="form-select" [(ngModel)]="selectedLancamentoFilter" (ngModelChange)="onFiltersChanged()">
           <option value="todos">Todos os itens</option>
-          <option value="pendentes">Não lançados</option>
+          <option value="pendentes">Pendentes</option>
+          <option value="impedidos">Impedidos</option>
           <option value="lancados">Lançados</option>
         </select>
       </div>
@@ -152,11 +153,14 @@
               <span
                 class="eestado-badge table-tooltip"
                 [class.eestado-badge-ok]="item.lancadoEEstado"
-                [class.eestado-badge-pending]="!item.lancadoEEstado"
-                [attr.data-tooltip]="item.lancadoEEstado ? getLancamentoEEstadoTooltip(item) : 'Ainda não lançado no E-Estado'"
+                [class.eestado-badge-pending]="!item.lancadoEEstado && !item.motivoImpedimentoEEstado"
+                [class.eestado-badge-impedido]="!!item.motivoImpedimentoEEstado"
+                [attr.title]="item.motivoImpedimentoEEstado || null"
+                [attr.data-tooltip]="item.motivoImpedimentoEEstado ? null : (item.lancadoEEstado ? getLancamentoEEstadoTooltip(item) : 'Ainda não lançado no E-Estado')"
+                [attr.aria-label]="item.motivoImpedimentoEEstado ? 'Impedido. ' + item.motivoImpedimentoEEstado : null"
                 tabindex="0"
               >
-                {{ item.lancadoEEstado ? 'Lançado' : 'Pendente' }}
+                {{ item.motivoImpedimentoEEstado ? 'Impedido' : (item.lancadoEEstado ? 'Lançado' : 'Pendente') }}
               </span>
             </td>
             <td class="text-end">
@@ -172,7 +176,7 @@
                   <i class="fa-solid fa-images" aria-hidden="true"></i>
                 </button>
                 <span
-                  *ngIf="authService.canManageInventario"
+                  *ngIf="authService.canManageInventario && !item.motivoImpedimentoEEstado"
                   class="action-tooltip table-tooltip"
                   [attr.data-tooltip]="item.lancadoEEstado ? 'Já foi lançado no E-Estado' : (isUpdatingLancamento(item) ? 'Marcando...' : 'Marcar lançado')"
                 >
@@ -187,6 +191,18 @@
                     <i *ngIf="!isUpdatingLancamento(item)" class="fa-solid fa-check" aria-hidden="true"></i>
                   </button>
                 </span>
+                <button *ngIf="authService.canManageInventario && !item.lancadoEEstado && !item.motivoImpedimentoEEstado"
+                  class="btn btn-sm btn-icon-action btn-icon-warning" type="button"
+                  (click)="openImpedimentoEEstado(item)" [disabled]="isUpdatingLancamento(item)"
+                  title="Marcar como impedido no E-Estado" aria-label="Marcar como impedido no E-Estado">
+                  <i class="fa-solid fa-ban" aria-hidden="true"></i>
+                </button>
+                <button *ngIf="authService.canManageInventario && canExcluirItem(item) && item.motivoImpedimentoEEstado"
+                  class="btn btn-sm btn-icon-action btn-icon-warning" type="button"
+                  (click)="openImpedimentoEEstado(item)" title="Reverter impedimento no E-Estado"
+                  aria-label="Reverter impedimento no E-Estado">
+                  <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                </button>
                 <button *ngIf="canExcluirItem(item) && item.lancadoEEstado"
                   class="btn btn-sm btn-icon-action btn-icon-warning" type="button"
                   (click)="openReverterEEstado(item)" title="Reverter lançamento no E-Estado"
@@ -229,10 +245,11 @@
 
 <div class="fotos-backdrop" *ngIf="itemAcao"></div>
 <div class="fotos-modal" *ngIf="itemAcao" appCloseOnOutsideClick (appCloseOnOutsideClick)="closeAcaoModal()">
-  <div class="fotos-card acao-auditoria-card" (click)="$event.stopPropagation()">
+  <div class="fotos-card acao-auditoria-card" role="dialog" aria-modal="true" aria-labelledby="tituloAcaoItem"
+    (click)="$event.stopPropagation()">
     <div class="fotos-header">
       <div>
-        <h3>{{ tipoAcao === 'excluir' ? 'Excluir item inventariado' : 'Reverter lançamento no E-Estado' }}</h3>
+        <h3 id="tituloAcaoItem">{{ tipoAcao ? titulosAcao[tipoAcao] : '' }}</h3>
         <p>{{ itemAcao.descricao || itemAcao.tombamentoNovo || 'Item inventariado' }}</p>
       </div>
       <button class="btn-close" type="button" aria-label="Fechar" (click)="closeAcaoModal()"
@@ -243,7 +260,12 @@
         <p class="acao-alerta" *ngIf="tipoAcao === 'excluir'">
           O item deixará de aparecer nas listagens e relatórios, mas será preservado no histórico da comissão.
         </p>
-        <label class="form-label" for="justificativaAcao">Justificativa do motivo</label>
+        <p *ngIf="tipoAcao === 'reverter-impedimento-eestado'">
+          O item voltará para Pendente ao confirmar a reversão.
+        </p>
+        <label class="form-label" for="justificativaAcao">
+          {{ tipoAcao === 'impedir-eestado' ? 'Motivo do impedimento' : 'Justificativa' }}
+        </label>
         <textarea id="justificativaAcao" class="form-control" name="justificativaAcao"
           [(ngModel)]="justificativaAcao" rows="5" minlength="3" maxlength="2000" required
           placeholder="Descreva o motivo desta operação"></textarea>
@@ -254,7 +276,8 @@
           [disabled]="processandoAcao">Cancelar</button>
         <button class="btn btn-danger btn-filled" type="submit"
           [disabled]="processandoAcao || justificativaAcao.trim().length < 3">
-          {{ processandoAcao ? 'Salvando...' : (tipoAcao === 'excluir' ? 'Excluir item' : 'Confirmar reversão') }}
+          {{ processandoAcao ? 'Salvando...' : (tipoAcao === 'excluir' ? 'Excluir item' :
+            tipoAcao === 'impedir-eestado' ? 'Marcar como impedido' : 'Confirmar reversão') }}
         </button>
       </div>
     </form>
@@ -483,6 +506,14 @@
         <div class="detalhes-observacao" *ngIf="selectedItemDetalhes.justificativaInservivel">
           <span>Justificativa da classificação como inservível</span>
           <p>{{ selectedItemDetalhes.justificativaInservivel }}</p>
+        </div>
+        <div class="detalhes-observacao" *ngIf="selectedItemDetalhes.motivoImpedimentoEEstado">
+          <span>Motivo do impedimento no E-Estado</span>
+          <p>{{ selectedItemDetalhes.motivoImpedimentoEEstado }}</p>
+        </div>
+        <div class="detalhes-observacao" *ngIf="selectedItemDetalhes.motivoUltimaReversaoImpedimentoEEstado">
+          <span>Motivo da última reversão do impedimento</span>
+          <p>{{ selectedItemDetalhes.motivoUltimaReversaoImpedimentoEEstado }}</p>
         </div>
       </section>
 

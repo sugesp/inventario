@@ -3,6 +3,7 @@ using Application.Contract;
 using Application.DTO.ItemInventariado;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace API.Controllers;
 
@@ -147,9 +148,14 @@ public class ItensInventariadosController : ControllerBase
                 GetUsuarioId(),
                 dto.Justificativa,
                 User.IsInRole("Administrador"),
-                cancellationToken
+                cancellationToken,
+                dto.Impedido
             );
             return updated is null ? NotFound() : Ok(updated);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new { message = "O status deste item foi alterado. Atualize a listagem e tente novamente." });
         }
         catch (InvalidOperationException ex)
         {

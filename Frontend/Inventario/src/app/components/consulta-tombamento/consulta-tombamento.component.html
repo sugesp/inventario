@@ -220,7 +220,7 @@
 	            </td>
             <td>{{ item.usuarioNome || 'Não informado' }}</td>
             <td>{{ item.status || 'Não informado' }} · {{ item.estadoConservacao || 'Sem conservação' }}</td>
-            <td>{{ item.lancadoEEstado ? 'Lançado' : 'Pendente' }}</td>
+            <td>{{ item.lancadoEEstado ? 'Lançado' : (item.impedidoEEstado ? 'Impedido' : 'Pendente') }}</td>
             <td>{{ formatDate(item.dataInventario) }}</td>
           </tr>
         </tbody>

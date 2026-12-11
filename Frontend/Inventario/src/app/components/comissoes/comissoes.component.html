@@ -171,6 +171,32 @@
                   <span class="inventory-progress-bar" [style.width.%]="percentualProgressoVisual"></span>
                 </div>
               </div>
+              <div class="inventory-progress" aria-live="polite">
+                <div class="inventory-progress-heading">
+                  <div>
+                    <strong>Itens lançados no E-Estado</strong>
+                    <span>
+                      {{ quantidadeItensLancadosEEstado | number:'1.0-0':'pt-BR' }} de
+                      {{ itensInventariadosDaComissao.length | number:'1.0-0':'pt-BR' }} itens inventariados —
+                      {{ percentualItensLancadosEEstado | number:'1.2-2':'pt-BR' }}%
+                    </span>
+                  </div>
+                  <span class="inventory-progress-remaining">
+                    {{ itensInventariadosDaComissao.length - quantidadeItensLancadosEEstado | number:'1.0-0':'pt-BR' }} pendente(s)
+                  </span>
+                </div>
+                <div
+                  class="inventory-progress-track"
+                  role="progressbar"
+                  aria-label="Percentual de itens inventariados lançados no E-Estado"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-valuenow]="percentualItensLancadosEEstado"
+                  [attr.aria-valuetext]="(quantidadeItensLancadosEEstado | number:'1.0-0':'pt-BR') + ' de ' + (itensInventariadosDaComissao.length | number:'1.0-0':'pt-BR') + ' itens inventariados lançados no E-Estado'"
+                >
+                  <span class="inventory-progress-bar" [style.width.%]="percentualItensLancadosEEstado"></span>
+                </div>
+              </div>
             </div>
         </div>
 

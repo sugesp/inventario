@@ -75,5 +75,6 @@ public class ConsultaTombamentoItemInventariadoDto
     public string EstadoConservacao { get; set; } = string.Empty;
     public string JustificativaInservivel { get; set; } = string.Empty;
     public bool LancadoEEstado { get; set; }
+    public bool ImpedidoEEstado { get; set; }
     public DateTime DataInventario { get; set; }
 }

@@ -262,6 +262,19 @@ export class ComissoesComponent implements OnInit, OnDestroy {
     return Math.min(100, Math.max(0, this.comissaoEmEdicao?.percentualProgresso ?? 0));
   }
 
+  get quantidadeItensLancadosEEstado(): number {
+    return this.itensInventariadosDaComissao.filter((item) => item.lancadoEEstado).length;
+  }
+
+  get percentualItensLancadosEEstado(): number {
+    const totalItensInventariados = this.itensInventariadosDaComissao.length;
+    if (totalItensInventariados === 0) {
+      return 0;
+    }
+
+    return this.quantidadeItensLancadosEEstado / totalItensInventariados * 100;
+  }
+
   loadComissoes(): void {
     if (this.isEditPage) {
       return;
@@ -1350,7 +1363,7 @@ export class ComissoesComponent implements OnInit, OnDestroy {
           this.formatReportDate(item.dataInventario),
           item.lancadoEEstado
             ? `Lançado${item.lancadoEEstadoPorUsuarioNome ? ` por ${item.lancadoEEstadoPorUsuarioNome}` : ''}${item.lancadoEEstadoEm ? ` em ${this.formatReportDate(item.lancadoEEstadoEm)}` : ''}`
-            : 'Pendente',
+            : (item.motivoImpedimentoEEstado ? 'Impedido' : 'Pendente'),
         ]),
         theme: 'grid',
         styles: { font: 'helvetica', fontSize: 6.5, cellPadding: 1.4, valign: 'top', overflow: 'linebreak' },
@@ -1409,7 +1422,8 @@ export class ComissoesComponent implements OnInit, OnDestroy {
       item.localNome || '', item.tombamentoNovo || '', item.tombamentoAntigo || '', item.descricao || '',
       item.status || '', item.estadoConservacao || '', item.justificativaInservivel || '', item.observacao || '',
       item.latitude ?? '', item.longitude ?? '', item.precisaoLocalizacao ?? '', item.fotos.length,
-      item.usuarioNome || '', this.formatReportDate(item.dataInventario), item.lancadoEEstado ? 'Lançado' : 'Pendente',
+      item.usuarioNome || '', this.formatReportDate(item.dataInventario),
+      item.lancadoEEstado ? 'Lançado' : (item.motivoImpedimentoEEstado ? 'Impedido' : 'Pendente'),
     ]);
     const local = this.relatorioTipo === 'local'
       ? this.locaisDaComissaoEmEdicao.find((item) => item.id === this.relatorioLocalId)

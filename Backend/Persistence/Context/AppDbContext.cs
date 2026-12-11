@@ -180,6 +180,9 @@ public class AppDbContext : DbContext
             entity.Property(x => x.Longitude).HasPrecision(11, 8);
             entity.Property(x => x.PrecisaoLocalizacao).HasPrecision(10, 2);
             entity.Property(x => x.MotivoUltimaReversaoEEstado).HasMaxLength(2000);
+            entity.Property(x => x.LancadoEEstado).IsConcurrencyToken();
+            entity.Property(x => x.MotivoImpedimentoEEstado).HasMaxLength(2000).IsConcurrencyToken();
+            entity.Property(x => x.MotivoUltimaReversaoImpedimentoEEstado).HasMaxLength(2000);
             entity.Property(x => x.MotivoExclusao).HasMaxLength(2000);
             entity.HasOne(x => x.LancadoEEstadoPorUsuario)
                 .WithMany()

@@ -32,6 +32,8 @@ public class ItemInventariadoDto
     public decimal? Longitude { get; set; }
     public decimal? PrecisaoLocalizacao { get; set; }
     public bool LancadoEEstado { get; set; }
+    public string? MotivoImpedimentoEEstado { get; set; }
+    public string? MotivoUltimaReversaoImpedimentoEEstado { get; set; }
     public Guid? LancadoEEstadoPorUsuarioId { get; set; }
     public string? LancadoEEstadoPorUsuarioNome { get; set; }
     public DateTime? LancadoEEstadoEm { get; set; }

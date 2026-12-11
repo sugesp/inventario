@@ -55,7 +55,7 @@ export class ItensInventariadosComponent implements OnInit, OnDestroy {
   selectedComissaoFilter = '';
   selectedLocalFilter = '';
   searchFilter = '';
-  selectedLancamentoFilter: 'todos' | 'lancados' | 'pendentes' = 'todos';
+  selectedLancamentoFilter: 'todos' | 'lancados' | 'pendentes' | 'impedidos' = 'todos';
   selectedTombamentoFilter: 'todos' | 'sem-tombamento-eestado' | 'sem-tombamento-antigo' | 'sem-ambos-tombamentos' = 'todos';
   pageNumber = 1;
   readonly pageSize = 20;
@@ -66,7 +66,13 @@ export class ItensInventariadosComponent implements OnInit, OnDestroy {
   fotoObjectUrls: Record<string, string> = {};
   updatingLancamentoIds = new Set<string>();
   itemAcao: ItemInventariado | null = null;
-  tipoAcao: 'excluir' | 'reverter-eestado' | null = null;
+  tipoAcao: 'excluir' | 'reverter-eestado' | 'impedir-eestado' | 'reverter-impedimento-eestado' | null = null;
+  readonly titulosAcao = {
+    excluir: 'Excluir item inventariado',
+    'reverter-eestado': 'Reverter lançamento no E-Estado',
+    'impedir-eestado': 'Marcar como impedido no E-Estado',
+    'reverter-impedimento-eestado': 'Reverter impedimento no E-Estado',
+  };
   justificativaAcao = '';
   processandoAcao = false;
   itemConfirmarLancamento: ItemInventariado | null = null;
@@ -285,7 +291,8 @@ export class ItensInventariadosComponent implements OnInit, OnDestroy {
       const matchesLancamento =
         this.selectedLancamentoFilter === 'todos'
         || (this.selectedLancamentoFilter === 'lancados' && item.lancadoEEstado)
-        || (this.selectedLancamentoFilter === 'pendentes' && !item.lancadoEEstado);
+        || (this.selectedLancamentoFilter === 'pendentes' && !item.lancadoEEstado && !item.motivoImpedimentoEEstado)
+        || (this.selectedLancamentoFilter === 'impedidos' && !!item.motivoImpedimentoEEstado);
       const hasTombamentoNovo = !!item.tombamentoNovo?.trim();
       const hasTombamentoAntigo = !!item.tombamentoAntigo?.trim();
       const matchesTombamento =
@@ -339,7 +346,9 @@ export class ItensInventariadosComponent implements OnInit, OnDestroy {
         item.placaSeguranca,
         item.marca,
         item.modelo,
-        item.lancadoEEstado ? 'lançado e-estado' : 'pendente não lançado e-estado',
+        item.lancadoEEstado
+          ? 'lançado e-estado'
+          : item.motivoImpedimentoEEstado ? 'impedido e-estado' : 'pendente não lançado e-estado',
       ].join(' ')));
     });
   }
@@ -740,6 +749,12 @@ export class ItensInventariadosComponent implements OnInit, OnDestroy {
     this.justificativaAcao = '';
   }
 
+  openImpedimentoEEstado(item: ItemInventariado): void {
+    this.itemAcao = item;
+    this.tipoAcao = item.motivoImpedimentoEEstado ? 'reverter-impedimento-eestado' : 'impedir-eestado';
+    this.justificativaAcao = '';
+  }
+
   openExcluirItem(item: ItemInventariado): void {
     this.itemAcao = item;
     this.tipoAcao = 'excluir';
@@ -881,6 +896,10 @@ export class ItensInventariadosComponent implements OnInit, OnDestroy {
   }
 
   confirmarAcao(): void {
+    if (this.processandoAcao) {
+      return;
+    }
+
     const justificativa = this.justificativaAcao.trim();
     if (!this.itemAcao || !this.tipoAcao || justificativa.length < 3) {
       this.toastr.warning('Informe uma justificativa com pelo menos 3 caracteres.');
@@ -888,9 +907,13 @@ export class ItensInventariadosComponent implements OnInit, OnDestroy {
     }
 
     this.processandoAcao = true;
-    if (this.tipoAcao === 'reverter-eestado') {
+    if (this.tipoAcao !== 'excluir') {
+      const impedido = this.tipoAcao === 'reverter-eestado' ? undefined : this.tipoAcao === 'impedir-eestado';
+      const mensagemSucesso = impedido === undefined
+        ? 'Lançamento no E-Estado revertido com justificativa registrada.'
+        : impedido ? 'Item marcado como impedido no E-Estado.' : 'Impedimento revertido. O item voltou a ficar pendente.';
       this.itemInventariadoService
-        .marcarLancamentoEEstado(this.itemAcao.id, false, justificativa)
+        .marcarLancamentoEEstado(this.itemAcao.id, false, justificativa, impedido)
         .subscribe({
           next: (updated) => {
             this.itensInventariados = this.itensInventariados.map((item) =>
@@ -900,11 +923,11 @@ export class ItensInventariadosComponent implements OnInit, OnDestroy {
             this.applyFilters();
             this.processandoAcao = false;
             this.closeAcaoModal();
-            this.toastr.success('Lançamento no E-Estado revertido com justificativa registrada.');
+            this.toastr.success(mensagemSucesso);
           },
           error: (error) => {
             this.processandoAcao = false;
-            this.toastr.error(error?.error?.message ?? 'Não foi possível reverter o lançamento no E-Estado.');
+            this.toastr.error(error?.error?.message ?? 'Não foi possível atualizar o status no E-Estado.');
           },
         });
       return;

@@ -473,6 +473,7 @@ public class ItemInventariadoService : IItemInventariadoService
                 EstadoConservacao = x.EstadoConservacao,
                 JustificativaInservivel = x.JustificativaInservivel,
                 LancadoEEstado = x.LancadoEEstado,
+                ImpedidoEEstado = x.MotivoImpedimentoEEstado != null,
                 DataInventario = x.DataInventario,
             })
             .ToList();
@@ -752,7 +753,8 @@ public class ItemInventariadoService : IItemInventariadoService
         Guid usuarioId,
         string? justificativa,
         bool usuarioAdministrador,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        bool? impedido = null
     )
     {
         var entity = await _context.ItensInventariados
@@ -764,7 +766,12 @@ public class ItemInventariadoService : IItemInventariadoService
             return null;
         }
 
-        if (!lancado)
+        if (impedido.HasValue)
+        {
+            await AtualizarImpedimentoEEstadoAsync(
+                entity, lancado, impedido.Value, usuarioId, justificativa, usuarioAdministrador, cancellationToken);
+        }
+        else if (!lancado)
         {
             if (!usuarioAdministrador && entity.Comissao?.PresidenteId != usuarioId)
             {
@@ -780,6 +787,10 @@ public class ItemInventariadoService : IItemInventariadoService
             entity.RevertidoEEstadoPorUsuarioId = usuarioId;
             entity.RevertidoEEstadoEm = DateTime.UtcNow;
         }
+        else if (entity.MotivoImpedimentoEEstado is not null)
+        {
+            throw new InvalidOperationException("Reverta o impedimento antes de marcar o item como lançado no E-Estado.");
+        }
 
         entity.LancadoEEstado = lancado;
         entity.LancadoEEstadoPorUsuarioId = lancado ? usuarioId : null;
@@ -788,6 +799,50 @@ public class ItemInventariadoService : IItemInventariadoService
 
         await _context.SaveChangesAsync(cancellationToken);
         return await GetByIdAsync(entity.Id, cancellationToken);
+    }
+
+    private async Task AtualizarImpedimentoEEstadoAsync(
+        ItemInventariado entity,
+        bool lancado,
+        bool impedido,
+        Guid usuarioId,
+        string? justificativa,
+        bool usuarioAdministrador,
+        CancellationToken cancellationToken)
+    {
+        if (lancado || entity.LancadoEEstado)
+        {
+            throw new InvalidOperationException("O impedimento só pode ser atualizado em itens ainda não lançados no E-Estado.");
+        }
+
+        if (!usuarioAdministrador && entity.Comissao?.PresidenteId != usuarioId)
+        {
+            if (!impedido)
+            {
+                throw new InvalidOperationException("Somente o presidente da comissão ou um administrador pode reverter o impedimento.");
+            }
+
+            var locaisAcessiveis = await GetLocaisAcessiveisIdsAsync(usuarioId, incluirLocaisBloqueados: true, cancellationToken);
+            if (entity.Comissao is not { DeletedAt: null, Status: "Ativa" }
+                || !locaisAcessiveis.Contains(entity.LocalId))
+            {
+                throw new InvalidOperationException("Você não tem permissão para marcar este item como impedido.");
+            }
+        }
+
+        if (impedido == (entity.MotivoImpedimentoEEstado is not null))
+        {
+            throw new InvalidOperationException(impedido
+                ? "Este item já está marcado como impedido."
+                : "Este item não está marcado como impedido.");
+        }
+
+        var motivo = ValidateJustificativa(justificativa);
+        entity.MotivoImpedimentoEEstado = impedido ? motivo : null;
+        if (!impedido)
+        {
+            entity.MotivoUltimaReversaoImpedimentoEEstado = motivo;
+        }
     }
 
     private IQueryable<ItemInventariado> QueryBase()
@@ -1168,6 +1223,8 @@ public class ItemInventariadoService : IItemInventariadoService
             Longitude = entity.Longitude,
             PrecisaoLocalizacao = entity.PrecisaoLocalizacao,
             LancadoEEstado = entity.LancadoEEstado,
+            MotivoImpedimentoEEstado = entity.MotivoImpedimentoEEstado,
+            MotivoUltimaReversaoImpedimentoEEstado = entity.MotivoUltimaReversaoImpedimentoEEstado,
             LancadoEEstadoPorUsuarioId = entity.LancadoEEstadoPorUsuarioId,
             LancadoEEstadoPorUsuarioNome = entity.LancadoEEstadoPorUsuario?.Nome,
             LancadoEEstadoEm = entity.LancadoEEstadoEm,

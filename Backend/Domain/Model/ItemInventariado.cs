@@ -24,6 +24,8 @@ public class ItemInventariado : BaseEntity
     public decimal? Longitude { get; set; }
     public decimal? PrecisaoLocalizacao { get; set; }
     public bool LancadoEEstado { get; set; }
+    public string? MotivoImpedimentoEEstado { get; set; }
+    public string? MotivoUltimaReversaoImpedimentoEEstado { get; set; }
     public Guid? LancadoEEstadoPorUsuarioId { get; set; }
     public DateTime? LancadoEEstadoEm { get; set; }
     public string MotivoUltimaReversaoEEstado { get; set; } = string.Empty;

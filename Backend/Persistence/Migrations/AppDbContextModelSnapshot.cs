@@ -228,6 +228,7 @@ namespace Persistence.Migrations
                         .HasColumnType("varchar(2000)");
 
                     b.Property<bool>("LancadoEEstado")
+                        .IsConcurrencyToken()
                         .HasColumnType("tinyint(1)");
 
                     b.Property<DateTime?>("LancadoEEstadoEm")
@@ -262,8 +263,17 @@ namespace Persistence.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("varchar(2000)");
 
+                    b.Property<string>("MotivoImpedimentoEEstado")
+                        .IsConcurrencyToken()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
                     b.Property<string>("MotivoUltimaReversaoEEstado")
                         .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<string>("MotivoUltimaReversaoImpedimentoEEstado")
                         .HasMaxLength(2000)
                         .HasColumnType("varchar(2000)");
 

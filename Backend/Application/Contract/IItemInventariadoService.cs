@@ -58,7 +58,8 @@ public interface IItemInventariadoService
         Guid usuarioId,
         string? justificativa,
         bool usuarioAdministrador,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        bool? impedido = null
     );
     Task<bool> DeleteAsync(
         Guid id,
