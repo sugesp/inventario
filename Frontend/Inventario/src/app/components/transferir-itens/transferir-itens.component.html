@@ -5,10 +5,22 @@
         <span class="list-header-eyebrow">Transferências</span>
         <h2 class="list-header-title">{{ isReadOnly ? 'Detalhes da transferência' : (transferenciaId ? 'Editar transferência' : 'Nova transferência') }}</h2>
       </div>
-      <a class="btn btn-outline-secondary" routerLink="/transferencias">
-        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-        Voltar para transferências
-      </a>
+      <div class="d-flex flex-wrap gap-2">
+        <ng-container *ngIf="transferenciaParaCautela as transferencia">
+          <button class="btn btn-outline-primary" type="button" (click)="dialogCautela.showModal()">Termo de Cautela</button>
+          <dialog #dialogCautela class="cautela-dialog" aria-labelledby="cautela-titulo">
+            <header class="cautela-dialog-bar">
+              <h3 id="cautela-titulo" class="h5 mb-0">Prévia do Termo de Cautela</h3>
+              <button class="btn-close" type="button" aria-label="Fechar" (click)="dialogCautela.close()"></button>
+            </header>
+            <ng-container *ngTemplateOutlet="modeloCautela; context: { $implicit: transferencia }"></ng-container>
+          </dialog>
+        </ng-container>
+        <a class="btn btn-outline-secondary" routerLink="/transferencias">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          Voltar para transferências
+        </a>
+      </div>
     </div>
     <p class="hero-copy">
       {{ isReadOnly ? 'Consulte os dados da transferência concluída e os itens transferidos.' : 'Monte a transferência em etapas: defina o destino, adicione os itens e salve.' }}
@@ -283,6 +295,95 @@
   <section class="step-card">
     <div class="scan-feedback">Carregando transferência...</div>
   </section>
+</ng-template>
+
+<ng-template #modeloCautela let-transferencia>
+  <div #termoCautela class="cautela-dialog-body" style="font-family: Arial, sans-serif; font-size: 12pt; color: #000; line-height: 1.4; overflow-wrap: anywhere;">
+    <p style="text-align: center;">
+      GOVERNO DO ESTADO DE RONDÔNIA<br />
+      Superintendência Estadual de Gestão dos Gastos Públicos Administrativos - SUGESP<br />
+      Gerência de Tecnologia da Informação - SUGESP-GTI
+    </p>
+    <p style="text-align: center;">
+      <strong>TERMO DE CAUTELA</strong><br />
+      <strong>TERMO DE CAUTELA PATRIMONIAL - ANO BASE {{ (transferencia.dataEntrega || transferencia.createdAt).slice(0, 4) }}</strong>
+    </p>
+
+    <p style="text-align: center;"><strong>IDENTIFICAÇÃO DO TOMADOR E GUARDA DO BEM</strong></p>
+    <table border="1" cellpadding="5" style="width: 100%; border-collapse: collapse;">
+      <tbody>
+        <tr><th scope="row" style="text-align: left;">Nome completo</th><td>{{ transferencia.responsavelDestino || '[Nome completo]' }}</td></tr>
+        <tr><th scope="row" style="text-align: left;">CPF e matrícula</th><td>[CPF] / [Matrícula]</td></tr>
+        <tr><th scope="row" style="text-align: left;">Telefone e e-mail</th><td>[Telefone] / [E-mail]</td></tr>
+        <tr><th scope="row" style="text-align: left;">Setor</th><td>{{ transferencia.unidadeAdministrativaDestinoSigla }} {{ transferencia.unidadeAdministrativaDestinoNome }}</td></tr>
+        <tr><th scope="row" style="text-align: left;">Localização</th><td>[Localização]</td></tr>
+      </tbody>
+    </table>
+
+    <p style="text-align: center;"><strong>IDENTIFICAÇÃO DO(S) EQUIPAMENTO(S)</strong></p>
+    <table border="1" cellpadding="5" style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">Tombamento novo</th>
+          <th scope="col">Tombamento antigo</th>
+          <th scope="col">Descrição do bem</th>
+          <th scope="col">Número de série</th>
+          <th scope="col">Observações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of transferencia.itens; let indice = index">
+          <td>{{ indice + 1 }}</td>
+          <td>{{ item.tombamentoNovo || '—' }}</td>
+          <td>{{ item.tombamentoAntigo || '—' }}</td>
+          <td>{{ item.descricao || '—' }}</td>
+          <td>[Nº de série]</td>
+          <td>{{ item.condicao || '—' }}<ng-container *ngIf="item.observacao"> — {{ item.observacao }}</ng-container></td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="transferencia.observacao"><strong>Observação geral:</strong> {{ transferencia.observacao }}</p>
+
+    <p><strong>RESPONSABILIDADE PELO USO DE BEM PATRIMONIAL</strong></p>
+    <p>Pelo presente instrumento, e na melhor forma do direito, o(a) tomador(a) acima qualificado(a) responsabiliza-se pela guarda, posse e uso do(s) bem(ns) relacionado(s) e identificado(s) neste termo, respondendo civil, criminal e administrativamente por eventuais danos causados diretamente à Administração ou a terceiros, decorrentes de culpa ou dolo, durante todo o período em que os mesmos estiverem sob sua guarda e utilização. Declara, ainda, ciência das seguintes condições:</p>
+
+    <p><strong>CLÁUSULAS E CONDIÇÕES</strong></p>
+    <ol>
+      <li><strong>Propriedade e Empréstimo</strong><br />O equipamento é cedido a título de empréstimo, sendo propriedade da Superintendência de Gestão de Gastos Públicos e Administrativos do Estado de Rondônia - SUGESP, sob gestão e controle dos setores de Gerência de Almoxarifado e Patrimônio (SUGESP-GAP) e a Gerência de Tecnologia da Informação - GTI (SUGESP-GTI).</li>
+      <li><strong>Comunicação em Caso de Roubo, Furto ou Extravio</strong><br />Em caso de roubo, furto ou extravio, o(a) tomador(a) deverá informar imediatamente à Gerência Administrativa e Financeira, providenciar boletim de ocorrência policial e encaminhá-lo à SUGESP-GAP e SUGESP-GTI, estando sujeito(a) à possibilidade de ressarcimento ao erário.</li>
+      <li><strong>Notificação em Caso de Danos</strong><br />Em caso de danos ao equipamento, o tomador deverá notificar a SUGESP-GTI que avaliará o dano para verificar se pode ser reparado ou se o bem deverá ser considerado inservível, bem como avaliará o valor a ser ressarcido, comunicando posteriormente e encaminhado a SUGESP-GAP, após ter passado por comissão temporária de avaliação.</li>
+      <li><strong>Devolução do Equipamento</strong><br />Quando o uso do equipamento não for mais necessário, ou em situações de desligamento desta Superintendência, o equipamento deverá ser devolvido à SUGESP-GTI em perfeito estado de conservação, considerando-se o tempo de uso e a depreciação e assinar o Termo de Devolução de Cautela.</li>
+      <li><strong>Devolução Temporária para Verificações</strong><br />A qualquer momento, poderá ser solicitada a devolução temporária do equipamento para que a SUGESP-GTI realize verificações e/ou atualizações de programas. Assim que a ação for concluída, o equipamento será devolvido.</li>
+      <li><strong>Uso de Softwares Autorizados</strong><br />Poderão ser utilizados neste equipamento apenas sistemas, programas ou quaisquer aplicativos que estejam em conformidade com as leis brasileiras e previamente autorizados e homologados pela Gerência de Tecnologia da Informação – GTI (SUGESP-GTI).</li>
+      <li><strong>Alterações no Hardware</strong><br />Nenhuma alteração no hardware do equipamento poderá ser realizada sem o envolvimento da SUGESP-GTI.</li>
+    </ol>
+
+    <p><strong>DISPOSIÇÕES FINAIS</strong></p>
+    <p>O presente termo será assinado eletronicamente pelo tomador da cautela, pelo responsável da carga patrimonial do bem no sistema e-Estado e pelo responsável pela TI, com a finalidade de controle e autorização de sua saída, na data de entrega do(s) bem(ns), se houver necessidade de saída das dependências do Palácio Rio Madeira - PRM. Se o tomador que pleiteia o uso do bem fora das dependências da SUGESP for também o detentor de sua carga patrimonial, a autorização deve ser dada pelo gerente da área responsável pela gestão patrimonial. Na ocasião de devolução do(s) bem(ns), o presente termo será baixado através do item “Devolução”, ao final deste Termo.</p>
+    <p>Após conferência, declaro que recebi o(s) bem(ns) relacionado(s) nas condições descritas neste termo.</p>
+    <p style="text-align: right;">Porto Velho, {{ transferencia.dataEntrega ? (transferencia.dataEntrega.slice(0, 10) | date:'dd/MM/yyyy') : 'data e hora do sistema' }}.</p>
+    <p style="text-align: center;">[Responsável pela TI]<br />SUGESP-GTI</p>
+    <p style="text-align: center;">[Responsável pela carga patrimonial]</p>
+    <p style="text-align: center;">{{ transferencia.responsavelDestino || '[Tomador da cautela]' }}<br />{{ transferencia.unidadeAdministrativaDestinoSigla || transferencia.unidadeAdministrativaDestinoNome }}</p>
+
+    <p style="text-align: center;"><strong>DEVOLUÇÃO DO BEM</strong></p>
+    <p><strong>Instruções para uso desta seção</strong></p>
+    <ul>
+      <li>Informe o processo ou documento primário no campo indicado.</li>
+      <li>Descreva as condições do equipamento na devolução, incluindo danos, irregularidades e acessórios devolvidos.</li>
+      <li>O responsável pela recepção na SUGESP-GAP deve confirmar o recebimento e as condições descritas.</li>
+      <li>O responsável pela carga patrimonial deve validar a devolução para fins de controle administrativo.</li>
+    </ul>
+    <p><strong>Data de devolução:</strong> ___ / ___ / ___</p>
+    <p><strong>Documento primário no SEI (Termo de Responsabilidade e Cautela):</strong> {{ transferencia.idSeiTermo || '________________' }}</p>
+    <p><strong>Estado do(s) bem(ns) no momento da devolução:</strong> _______________________________</p>
+    <p>_______________________________ &nbsp;&nbsp; _______________________________<br />Nome do devolvente &nbsp;&nbsp; Nome do responsável pela recepção</p>
+  </div>
+  <footer class="cautela-dialog-bar">
+    <small>Complete os campos entre colchetes no SEI.</small>
+    <button class="btn btn-primary" type="button" (click)="copiarTermoCautela(termoCautela)">Copiar para o SEI</button>
+  </footer>
 </ng-template>
 
 <div class="scanner-backdrop" *ngIf="scannerOpen"></div>

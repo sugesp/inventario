@@ -146,6 +146,34 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
     return status === 'concluida' || status === 'cancelada';
   }
 
+  get transferenciaParaCautela(): Transferencia | null {
+    const transferencia = this.transferenciaAtual;
+    return transferencia?.situacao === 'CEDIDO'
+      && this.normalizeStatus(transferencia.status) !== 'cancelada'
+      && transferencia.itens.length > 0
+      ? transferencia
+      : null;
+  }
+
+  async copiarTermoCautela(termo: HTMLElement): Promise<void> {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'text/html': new Blob([termo.outerHTML], { type: 'text/html' }),
+          'text/plain': new Blob([termo.innerText], { type: 'text/plain' }),
+        }),
+      ]);
+      this.toastr.success('Termo copiado. Cole no editor do SEI com Ctrl+V.');
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNode(termo);
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      this.toastr.warning('Selecione e copie o termo com Ctrl+C. Depois, cole no editor do SEI com Ctrl+V.');
+    }
+  }
+
   loadUnidadesAdministrativas(): void {
     this.unidadeAdministrativaService.getAll().subscribe({
       next: (data) => {
