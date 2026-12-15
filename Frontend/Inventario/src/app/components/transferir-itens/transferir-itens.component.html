@@ -315,7 +315,10 @@
         </tr>
         <tr><th scope="row" style="text-align: left;">CPF e matrícula</th><td><strong style="background-color: #fff3b0;">[CPF] / [Matrícula]</strong></td></tr>
         <tr><th scope="row" style="text-align: left;">Telefone e e-mail</th><td><strong style="background-color: #fff3b0;">[Telefone] / [E-mail]</strong></td></tr>
-        <tr><th scope="row" style="text-align: left;">Setor</th><td>{{ transferencia.unidadeAdministrativaDestinoSigla }} {{ transferencia.unidadeAdministrativaDestinoNome }}</td></tr>
+        <tr>
+          <th scope="row" style="text-align: left;">Setor</th>
+          <td>{{ transferencia.unidadeAdministrativaDestinoSigla }}<ng-container *ngIf="transferencia.unidadeAdministrativaDestinoSigla && transferencia.unidadeAdministrativaDestinoNome"> - </ng-container>{{ transferencia.unidadeAdministrativaDestinoNome }}</td>
+        </tr>
         <tr><th scope="row" style="text-align: left;">Localização</th><td><strong style="background-color: #fff3b0;">[Localização]</strong></td></tr>
       </tbody>
     </table>
