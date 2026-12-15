@@ -306,11 +306,17 @@
     <p style="text-align: center;"><strong>IDENTIFICAÇÃO DO TOMADOR E GUARDA DO BEM</strong></p>
     <table border="1" cellpadding="5" style="width: 100%; border-collapse: collapse;">
       <tbody>
-        <tr><th scope="row" style="text-align: left;">Nome completo</th><td>{{ transferencia.responsavelDestino || '[Nome completo]' }}</td></tr>
-        <tr><th scope="row" style="text-align: left;">CPF e matrícula</th><td>[CPF] / [Matrícula]</td></tr>
-        <tr><th scope="row" style="text-align: left;">Telefone e e-mail</th><td>[Telefone] / [E-mail]</td></tr>
+        <tr>
+          <th scope="row" style="text-align: left;">Nome completo</th>
+          <td>
+            <ng-container *ngIf="transferencia.responsavelDestino; else nomeCompletoPendente">{{ transferencia.responsavelDestino }}</ng-container>
+            <ng-template #nomeCompletoPendente><strong style="background-color: #fff3b0;">[Nome completo]</strong></ng-template>
+          </td>
+        </tr>
+        <tr><th scope="row" style="text-align: left;">CPF e matrícula</th><td><strong style="background-color: #fff3b0;">[CPF] / [Matrícula]</strong></td></tr>
+        <tr><th scope="row" style="text-align: left;">Telefone e e-mail</th><td><strong style="background-color: #fff3b0;">[Telefone] / [E-mail]</strong></td></tr>
         <tr><th scope="row" style="text-align: left;">Setor</th><td>{{ transferencia.unidadeAdministrativaDestinoSigla }} {{ transferencia.unidadeAdministrativaDestinoNome }}</td></tr>
-        <tr><th scope="row" style="text-align: left;">Localização</th><td>[Localização]</td></tr>
+        <tr><th scope="row" style="text-align: left;">Localização</th><td><strong style="background-color: #fff3b0;">[Localização]</strong></td></tr>
       </tbody>
     </table>
 
@@ -332,7 +338,7 @@
           <td>{{ item.tombamentoNovo || '—' }}</td>
           <td>{{ item.tombamentoAntigo || '—' }}</td>
           <td>{{ item.descricao || '—' }}</td>
-          <td>[Nº de série]</td>
+          <td><strong style="background-color: #fff3b0;">[Nº de série]</strong></td>
           <td>{{ item.condicao || '—' }}<ng-container *ngIf="item.observacao"> — {{ item.observacao }}</ng-container></td>
         </tr>
       </tbody>
@@ -357,12 +363,16 @@
     <p>O presente termo será assinado eletronicamente pelo tomador da cautela, pelo responsável da carga patrimonial do bem no sistema e-Estado e pelo responsável pela TI, com a finalidade de controle e autorização de sua saída, na data de entrega do(s) bem(ns), se houver necessidade de saída das dependências do Palácio Rio Madeira - PRM. Se o tomador que pleiteia o uso do bem fora das dependências da SUGESP for também o detentor de sua carga patrimonial, a autorização deve ser dada pelo gerente da área responsável pela gestão patrimonial. Na ocasião de devolução do(s) bem(ns), o presente termo será baixado.</p>
     <p>Após conferência, declaro que recebi o(s) bem(ns) relacionado(s) nas condições descritas neste termo.</p>
     <p style="text-align: right;">Porto Velho, data e hora do sistema.</p>
-    <p style="text-align: center;">[Responsável pela TI]<br />SUGESP-GTI</p>
-    <p style="text-align: center;">[Responsável pela carga patrimonial]</p>
-    <p style="text-align: center;">{{ transferencia.responsavelDestino || '[Tomador da cautela]' }}<br />{{ transferencia.unidadeAdministrativaDestinoSigla || transferencia.unidadeAdministrativaDestinoNome }}</p>
+    <p style="text-align: center;"><strong style="background-color: #fff3b0;">[Responsável pela TI]</strong><br />SUGESP-GTI</p>
+    <p style="text-align: center;"><strong style="background-color: #fff3b0;">[Responsável pela carga patrimonial]</strong></p>
+    <p style="text-align: center;">
+      <ng-container *ngIf="transferencia.responsavelDestino; else tomadorPendente">{{ transferencia.responsavelDestino }}</ng-container>
+      <ng-template #tomadorPendente><strong style="background-color: #fff3b0;">[Tomador da cautela]</strong></ng-template><br />
+      {{ transferencia.unidadeAdministrativaDestinoSigla || transferencia.unidadeAdministrativaDestinoNome }}
+    </p>
   </div>
   <footer class="cautela-dialog-bar">
-    <small>Complete os campos entre colchetes no SEI.</small>
+    <small>Após copiar o termo, preencha os campos destacados entre colchetes no SEI.</small>
     <button class="btn btn-primary" type="button" (click)="copiarTermoCautela(termoCautela)">Copiar para o SEI</button>
   </footer>
 </ng-template>
