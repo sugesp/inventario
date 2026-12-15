@@ -300,12 +300,6 @@
 <ng-template #modeloCautela let-transferencia>
   <div #termoCautela class="cautela-dialog-body" style="font-family: Arial, sans-serif; font-size: 12pt; color: #000; line-height: 1.4; overflow-wrap: anywhere;">
     <p style="text-align: center;">
-      GOVERNO DO ESTADO DE RONDÔNIA<br />
-      Superintendência Estadual de Gestão dos Gastos Públicos Administrativos - SUGESP<br />
-      Gerência de Tecnologia da Informação - SUGESP-GTI
-    </p>
-    <p style="text-align: center;">
-      <strong>TERMO DE CAUTELA</strong><br />
       <strong>TERMO DE CAUTELA PATRIMONIAL - ANO BASE {{ (transferencia.dataEntrega || transferencia.createdAt).slice(0, 4) }}</strong>
     </p>
 
@@ -360,25 +354,12 @@
     </ol>
 
     <p><strong>DISPOSIÇÕES FINAIS</strong></p>
-    <p>O presente termo será assinado eletronicamente pelo tomador da cautela, pelo responsável da carga patrimonial do bem no sistema e-Estado e pelo responsável pela TI, com a finalidade de controle e autorização de sua saída, na data de entrega do(s) bem(ns), se houver necessidade de saída das dependências do Palácio Rio Madeira - PRM. Se o tomador que pleiteia o uso do bem fora das dependências da SUGESP for também o detentor de sua carga patrimonial, a autorização deve ser dada pelo gerente da área responsável pela gestão patrimonial. Na ocasião de devolução do(s) bem(ns), o presente termo será baixado através do item “Devolução”, ao final deste Termo.</p>
+    <p>O presente termo será assinado eletronicamente pelo tomador da cautela, pelo responsável da carga patrimonial do bem no sistema e-Estado e pelo responsável pela TI, com a finalidade de controle e autorização de sua saída, na data de entrega do(s) bem(ns), se houver necessidade de saída das dependências do Palácio Rio Madeira - PRM. Se o tomador que pleiteia o uso do bem fora das dependências da SUGESP for também o detentor de sua carga patrimonial, a autorização deve ser dada pelo gerente da área responsável pela gestão patrimonial. Na ocasião de devolução do(s) bem(ns), o presente termo será baixado.</p>
     <p>Após conferência, declaro que recebi o(s) bem(ns) relacionado(s) nas condições descritas neste termo.</p>
-    <p style="text-align: right;">Porto Velho, {{ transferencia.dataEntrega ? (transferencia.dataEntrega.slice(0, 10) | date:'dd/MM/yyyy') : 'data e hora do sistema' }}.</p>
+    <p style="text-align: right;">Porto Velho, data e hora do sistema.</p>
     <p style="text-align: center;">[Responsável pela TI]<br />SUGESP-GTI</p>
     <p style="text-align: center;">[Responsável pela carga patrimonial]</p>
     <p style="text-align: center;">{{ transferencia.responsavelDestino || '[Tomador da cautela]' }}<br />{{ transferencia.unidadeAdministrativaDestinoSigla || transferencia.unidadeAdministrativaDestinoNome }}</p>
-
-    <p style="text-align: center;"><strong>DEVOLUÇÃO DO BEM</strong></p>
-    <p><strong>Instruções para uso desta seção</strong></p>
-    <ul>
-      <li>Informe o processo ou documento primário no campo indicado.</li>
-      <li>Descreva as condições do equipamento na devolução, incluindo danos, irregularidades e acessórios devolvidos.</li>
-      <li>O responsável pela recepção na SUGESP-GAP deve confirmar o recebimento e as condições descritas.</li>
-      <li>O responsável pela carga patrimonial deve validar a devolução para fins de controle administrativo.</li>
-    </ul>
-    <p><strong>Data de devolução:</strong> ___ / ___ / ___</p>
-    <p><strong>Documento primário no SEI (Termo de Responsabilidade e Cautela):</strong> {{ transferencia.idSeiTermo || '________________' }}</p>
-    <p><strong>Estado do(s) bem(ns) no momento da devolução:</strong> _______________________________</p>
-    <p>_______________________________ &nbsp;&nbsp; _______________________________<br />Nome do devolvente &nbsp;&nbsp; Nome do responsável pela recepção</p>
   </div>
   <footer class="cautela-dialog-bar">
     <small>Complete os campos entre colchetes no SEI.</small>
