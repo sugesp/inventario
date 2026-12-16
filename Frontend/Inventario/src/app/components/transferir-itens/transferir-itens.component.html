@@ -387,12 +387,20 @@
     <p>O presente termo será assinado eletronicamente pelo tomador da cautela, pelo responsável da carga patrimonial do bem no sistema e-Estado e pelo responsável pela TI, com a finalidade de controle e autorização de sua saída, na data de entrega do(s) bem(ns), se houver necessidade de saída das dependências do Palácio Rio Madeira - PRM. Se o tomador que pleiteia o uso do bem fora das dependências da SUGESP for também o detentor de sua carga patrimonial, a autorização deve ser dada pelo gerente da área responsável pela gestão patrimonial. Na ocasião de devolução do(s) bem(ns), o presente termo será baixado.</p>
     <p>Após conferência, declaro que recebi o(s) bem(ns) relacionado(s) nas condições descritas neste termo.</p>
     <p style="text-align: right;">Porto Velho, data e hora do sistema.</p>
-    <p style="text-align: center;"><strong style="background-color: #fff3b0;">[Responsável pela TI]</strong><br />SUGESP-GTI</p>
-    <p style="text-align: center;"><strong style="background-color: #fff3b0;">[Responsável pela carga patrimonial]</strong></p>
     <p style="text-align: center;">
-      <ng-container *ngIf="transferencia.responsavelDestino; else tomadorPendente">{{ transferencia.responsavelDestino }}</ng-container>
-      <ng-template #tomadorPendente><strong style="background-color: #fff3b0;">[Tomador da cautela]</strong></ng-template><br />
-      {{ transferencia.unidadeAdministrativaDestinoSigla || transferencia.unidadeAdministrativaDestinoNome }}
+      <em><u>Responsável pela cedência do bem</u></em><br />
+      <strong>EDER FERNANDO CHIEA DE OLIVEIRA</strong><br />
+      <em>Gerente de Tecnologia da Informação - SUGESP/GTI</em>
+    </p>
+    <p style="text-align: center;">
+      <em><u>Servidor Responsável pela guarda do bem</u></em><br />
+      <strong *ngIf="transferencia.responsavelDestino; else servidorPendente">{{ transferencia.responsavelDestino | uppercase }}</strong>
+      <ng-template #servidorPendente><strong style="background-color: #fff3b0;">[Nome]</strong></ng-template><br />
+      <em>
+        <strong style="background-color: #fff3b0;">[Cargo]</strong> SUGESP -
+        <ng-container *ngIf="(transferencia.unidadeAdministrativaDestinoSigla || transferencia.unidadeAdministrativaDestinoNome) as setor; else setorPendente">{{ setor }}</ng-container>
+        <ng-template #setorPendente><strong style="background-color: #fff3b0;">[Setor]</strong></ng-template>
+      </em>
     </p>
     <p style="text-align: center;">
       <strong style="background-color: #fff3b0;">{{ transferencia.gerenteCoordenador || '[Nome]' }}</strong><br />
