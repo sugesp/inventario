@@ -337,10 +337,6 @@
         <tr><th scope="row" style="text-align: left;">CPF e matrícula</th><td><strong style="background-color: #fff3b0;">[CPF] / [Matrícula]</strong></td></tr>
         <tr><th scope="row" style="text-align: left;">Telefone e e-mail</th><td><strong style="background-color: #fff3b0;">[Telefone] / [E-mail]</strong></td></tr>
         <tr>
-          <th scope="row" style="text-align: left;">Gerente/Coordenador</th>
-          <td><strong style="background-color: #fff3b0;">[{{ transferencia.gerenteCoordenador || 'Gerente/Coordenador' }}]</strong></td>
-        </tr>
-        <tr>
           <th scope="row" style="text-align: left;">Setor</th>
           <td>{{ transferencia.unidadeAdministrativaDestinoSigla }}<ng-container *ngIf="transferencia.unidadeAdministrativaDestinoSigla && transferencia.unidadeAdministrativaDestinoNome"> - </ng-container>{{ transferencia.unidadeAdministrativaDestinoNome }}</td>
         </tr>
@@ -397,6 +393,9 @@
       <ng-container *ngIf="transferencia.responsavelDestino; else tomadorPendente">{{ transferencia.responsavelDestino }}</ng-container>
       <ng-template #tomadorPendente><strong style="background-color: #fff3b0;">[Tomador da cautela]</strong></ng-template><br />
       {{ transferencia.unidadeAdministrativaDestinoSigla || transferencia.unidadeAdministrativaDestinoNome }}
+    </p>
+    <p style="text-align: center;">
+      <strong style="background-color: #fff3b0;">{{ transferencia.gerenteCoordenador || '[Gerente/Coordenador]' }}</strong>
     </p>
   </div>
   <footer class="cautela-dialog-bar">
