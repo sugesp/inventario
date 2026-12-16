@@ -47,6 +47,7 @@ public class TransferenciaService : ITransferenciaService
             UnidadeAdministrativaDestinoId = dto.UnidadeAdministrativaDestinoId,
             CriadoPorUsuarioId = usuarioAutenticadoId,
             ResponsavelDestino = dto.ResponsavelDestino.Trim(),
+            GerenteCoordenador = GerenteCoordenadorDaCedencia(dto.Situacao, dto.GerenteCoordenador),
             IdSeiTermo = string.Empty,
             DataEntrega = null,
             Status = NormalizeStatus(dto.Status)!,
@@ -86,6 +87,9 @@ public class TransferenciaService : ITransferenciaService
 
         entity.UnidadeAdministrativaDestinoId = dto.UnidadeAdministrativaDestinoId;
         entity.ResponsavelDestino = dto.ResponsavelDestino.Trim();
+        entity.GerenteCoordenador = GerenteCoordenadorDaCedencia(
+            dto.Situacao,
+            dto.GerenteCoordenador ?? entity.GerenteCoordenador);
         entity.Status = NormalizeStatus(dto.Status)!;
         entity.Situacao = NormalizeSituacao(dto.Situacao)!;
         entity.Observacao = dto.Observacao.Trim();
@@ -234,6 +238,11 @@ public class TransferenciaService : ITransferenciaService
             throw new InvalidOperationException("Selecione uma situação válida para a transferência.");
         }
 
+        if (GerenteCoordenadorDaCedencia(dto.Situacao, dto.GerenteCoordenador)?.Length > 200)
+        {
+            throw new InvalidOperationException("O nome do gerente/coordenador deve possuir no máximo 200 caracteres.");
+        }
+
         if (dto.Itens.Count == 0)
         {
             throw new InvalidOperationException("Adicione ao menos um item à transferência.");
@@ -285,6 +294,7 @@ public class TransferenciaService : ITransferenciaService
             FinalizadoPorUsuarioId = entity.FinalizadoPorUsuarioId,
             FinalizadoPorUsuarioNome = entity.FinalizadoPorUsuario?.Nome ?? string.Empty,
             ResponsavelDestino = entity.ResponsavelDestino,
+            GerenteCoordenador = entity.GerenteCoordenador,
             IdSeiTermo = entity.IdSeiTermo,
             DataEntrega = entity.DataEntrega,
             Status = NormalizeStatus(entity.Status) ?? entity.Status,
@@ -332,6 +342,13 @@ public class TransferenciaService : ITransferenciaService
     private static bool IsConcluida(string? status)
     {
         return string.Equals(NormalizeStatus(status), StatusConcluida, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string? GerenteCoordenadorDaCedencia(string situacao, string? nome)
+    {
+        return NormalizeSituacao(situacao) == "CEDIDO" && !string.IsNullOrWhiteSpace(nome)
+            ? nome.Trim()
+            : null;
     }
 
     private static string? NormalizeSituacao(string? situacao)

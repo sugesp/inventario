@@ -924,6 +924,10 @@ namespace Persistence.Migrations
                     b.Property<Guid?>("FinalizadoPorUsuarioId")
                         .HasColumnType("char(36)");
 
+                    b.Property<string>("GerenteCoordenador")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
                     b.Property<string>("IdSeiTermo")
                         .IsRequired()
                         .HasMaxLength(120)

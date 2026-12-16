@@ -299,6 +299,7 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("Transferencias");
             entity.Property(x => x.ResponsavelDestino).HasMaxLength(200).IsRequired();
+            entity.Property(x => x.GerenteCoordenador).HasMaxLength(200);
             entity.Property(x => x.IdSeiTermo).HasMaxLength(120);
             entity.Property(x => x.Status).HasMaxLength(80).IsRequired();
             entity.Property(x => x.Situacao).HasMaxLength(20).IsRequired().HasDefaultValue("CEDIDO");

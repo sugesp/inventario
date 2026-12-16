@@ -6,6 +6,7 @@ public class Transferencia : BaseEntity
     public Guid CriadoPorUsuarioId { get; set; }
     public Guid? FinalizadoPorUsuarioId { get; set; }
     public string ResponsavelDestino { get; set; } = string.Empty;
+    public string? GerenteCoordenador { get; set; }
     public string IdSeiTermo { get; set; } = string.Empty;
     public DateTime? DataEntrega { get; set; }
     public string Status { get; set; } = string.Empty;

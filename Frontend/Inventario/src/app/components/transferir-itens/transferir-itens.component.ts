@@ -26,6 +26,7 @@ declare global {
 interface TransferenciaForm {
   unidadeAdministrativaDestinoId: string | null;
   responsavelDestino: string;
+  gerenteCoordenador: string;
   idSeiTermo: string;
   dataEntrega: string;
   status: string;
@@ -570,6 +571,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
     this.form = {
       unidadeAdministrativaDestinoId: transferencia.unidadeAdministrativaDestinoId,
       responsavelDestino: transferencia.responsavelDestino,
+      gerenteCoordenador: transferencia.gerenteCoordenador ?? '',
       idSeiTermo: transferencia.idSeiTermo,
       dataEntrega: transferencia.dataEntrega ? transferencia.dataEntrega.slice(0, 10) : '',
       status: transferencia.status,
@@ -584,6 +586,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
     return {
       unidadeAdministrativaDestinoId: this.form.unidadeAdministrativaDestinoId ?? '',
       responsavelDestino: this.form.responsavelDestino.trim(),
+      gerenteCoordenador: this.form.situacao === 'CEDIDO' ? this.form.gerenteCoordenador.trim() : undefined,
       idSeiTermo: this.form.idSeiTermo.trim(),
       dataEntrega: this.form.dataEntrega || null,
       status: 'PENDENTE',
@@ -614,6 +617,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
     return {
       unidadeAdministrativaDestinoId: null,
       responsavelDestino: '',
+      gerenteCoordenador: '',
       idSeiTermo: '',
       dataEntrega: '',
       status: 'PENDENTE',
