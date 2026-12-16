@@ -6,14 +6,20 @@
         <h2 class="list-header-title">{{ isReadOnly ? 'Detalhes da transferência' : (transferenciaId ? 'Editar transferência' : 'Nova transferência') }}</h2>
       </div>
       <div class="d-flex flex-wrap gap-2">
-        <ng-container *ngIf="transferenciaParaCautela as transferencia">
-          <button class="btn btn-outline-primary" type="button" (click)="dialogCautela.showModal()">Termo de Cautela</button>
-          <dialog #dialogCautela class="cautela-dialog" aria-labelledby="cautela-titulo">
+        <ng-container *ngIf="transferenciaParaTermo as transferencia">
+          <button class="btn btn-outline-primary" type="button" (click)="dialogTermo.showModal()">
+            {{ transferencia.situacao === 'DEVOLVIDO' ? 'Termo de Devolução' : 'Termo de Cautela' }}
+          </button>
+          <dialog #dialogTermo class="cautela-dialog" aria-labelledby="termo-titulo">
             <header class="cautela-dialog-bar">
-              <h3 id="cautela-titulo" class="h5 mb-0">Prévia do Termo de Cautela</h3>
-              <button class="btn-close" type="button" aria-label="Fechar" (click)="dialogCautela.close()"></button>
+              <h3 id="termo-titulo" class="h5 mb-0">
+                {{ transferencia.situacao === 'DEVOLVIDO' ? 'Prévia do Termo de Devolução' : 'Prévia do Termo de Cautela' }}
+              </h3>
+              <button class="btn-close" type="button" aria-label="Fechar" (click)="dialogTermo.close()"></button>
             </header>
-            <ng-container *ngTemplateOutlet="modeloCautela; context: { $implicit: transferencia }"></ng-container>
+            <ng-container
+              *ngTemplateOutlet="transferencia.situacao === 'DEVOLVIDO' ? modeloDevolucao : modeloCautela; context: { $implicit: transferencia }"
+            ></ng-container>
           </dialog>
         </ng-container>
         <a class="btn btn-outline-secondary" routerLink="/transferencias">
@@ -376,7 +382,72 @@
   </div>
   <footer class="cautela-dialog-bar">
     <small>Após copiar o termo, preencha os campos destacados entre colchetes no SEI.</small>
-    <button class="btn btn-primary" type="button" (click)="copiarTermoCautela(termoCautela)">Copiar para o SEI</button>
+    <button class="btn btn-primary" type="button" (click)="copiarTermo(termoCautela)">Copiar para o SEI</button>
+  </footer>
+</ng-template>
+
+<ng-template #modeloDevolucao let-transferencia>
+  <div #termoDevolucao class="cautela-dialog-body" style="font-family: 'Times New Roman', serif; font-size: 12pt; color: #000; line-height: 1.4; overflow-wrap: anywhere;">
+    <p style="text-align: center;">
+      <strong>GOVERNO DO ESTADO DE RONDÔNIA</strong><br />
+      Superintendência Estadual de Gestão dos Gastos Públicos Administrativos - SUGESP<br />
+      Gerência de Tecnologia da Informação - SUGESP-GTI
+    </p>
+    <p style="text-align: center;"><strong>TERMO DE DEVOLUÇÃO DE BEM PATRIMONIAL</strong></p>
+    <p style="text-align: justify;">
+      Eu, <ng-container *ngTemplateOutlet="recebedor"></ng-container>,
+      <ng-container *ngTemplateOutlet="cargoRecebedor"></ng-container>, firmo o presente TERMO DE DEVOLUÇÃO,
+      em sinal de anuência, declarando que recebi os bens relacionados abaixo nas condições indicadas.
+    </p>
+    <table border="1" cellpadding="5" style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <td colspan="5"><strong>RESPONSÁVEL PELA DEVOLUÇÃO:</strong> <strong style="background-color: #fff3b0;">[Nome de quem devolveu]</strong></td>
+        </tr>
+        <tr>
+          <td colspan="5"><strong>SECRETARIA:</strong> <strong style="background-color: #fff3b0;">[Secretaria ou unidade que devolveu]</strong></td>
+        </tr>
+        <tr>
+          <th scope="col">Item</th>
+          <th scope="col">Especificação (descrição, marca, modelo)</th>
+          <th scope="col">N.º tombamento e-Estado</th>
+          <th scope="col">N.º tombamento antigo</th>
+          <th scope="col">Estado de conservação</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of transferencia.itens; let indice = index">
+          <td>{{ indice + 1 | number:'2.0-0' }}</td>
+          <td>{{ item.descricao || '—' }}</td>
+          <td>{{ item.tombamentoNovo || '—' }}</td>
+          <td>{{ item.tombamentoAntigo || '—' }}</td>
+          <td>{{ item.condicao || '—' }}<ng-container *ngIf="item.observacao"> — {{ item.observacao }}</ng-container></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>Afirmo ter verificado, antes da entrega, o estado de conservação de cada bem, conforme indicado na tabela.</p>
+    <p *ngIf="transferencia.observacao"><strong>Observação geral:</strong> {{ transferencia.observacao }}</p>
+    <p style="text-align: right;">Porto Velho, data e hora do sistema.</p>
+    <p>Atenciosamente,</p>
+    <p style="text-align: center;">
+      <strong><ng-container *ngTemplateOutlet="recebedor"></ng-container></strong><br />
+      <ng-container *ngTemplateOutlet="cargoRecebedor"></ng-container>
+    </p>
+    <hr />
+    <p style="font-size: 10pt;">
+      <strong>Referência:</strong> Caso responda a este termo, indique o processo nº
+      <strong style="background-color: #fff3b0;">[Número do processo SEI]</strong>.<br />
+      <strong>SEI nº</strong> {{ transferencia.idSeiTermo }}<strong *ngIf="!transferencia.idSeiTermo" style="background-color: #fff3b0;">[Número do documento SEI]</strong>
+    </p>
+  </div>
+  <ng-template #recebedor>
+    <ng-container *ngIf="transferencia.responsavelDestino; else recebedorPendente">{{ transferencia.responsavelDestino }}</ng-container>
+    <ng-template #recebedorPendente><strong style="background-color: #fff3b0;">[Nome de quem recebeu]</strong></ng-template>
+  </ng-template>
+  <ng-template #cargoRecebedor><strong style="background-color: #fff3b0;">[Cargo e unidade de quem recebeu]</strong></ng-template>
+  <footer class="cautela-dialog-bar">
+    <small>Após copiar o termo, preencha os campos destacados entre colchetes no SEI.</small>
+    <button class="btn btn-primary" type="button" (click)="copiarTermo(termoDevolucao)">Copiar para o SEI</button>
   </footer>
 </ng-template>
 

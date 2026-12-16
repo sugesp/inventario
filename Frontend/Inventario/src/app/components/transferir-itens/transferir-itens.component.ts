@@ -146,16 +146,16 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
     return status === 'concluida' || status === 'cancelada';
   }
 
-  get transferenciaParaCautela(): Transferencia | null {
+  get transferenciaParaTermo(): Transferencia | null {
     const transferencia = this.transferenciaAtual;
-    return transferencia?.situacao === 'CEDIDO'
+    return transferencia
       && this.normalizeStatus(transferencia.status) !== 'cancelada'
       && transferencia.itens.length > 0
       ? transferencia
       : null;
   }
 
-  async copiarTermoCautela(termo: HTMLElement): Promise<void> {
+  async copiarTermo(termo: HTMLElement): Promise<void> {
     try {
       await navigator.clipboard.write([
         new ClipboardItem({
