@@ -1299,8 +1299,11 @@ export class ComissoesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const itensDoLocal = this.relatorioTipo === 'local'
-      ? this.itensInventariadosDaComissao.filter((item) => item.localId === this.relatorioLocalId)
+    const locaisDoRelatorio = this.relatorioTipo === 'local'
+      ? this.getLocalAndDescendantIds(this.relatorioLocalId)
+      : null;
+    const itensDoLocal = locaisDoRelatorio
+      ? this.itensInventariadosDaComissao.filter((item) => item.localId && locaisDoRelatorio.has(item.localId))
       : this.itensInventariadosDaComissao;
     const itens = itensDoLocal.filter((item) =>
       this.relatorioEEstadoFiltro === 'todos'
@@ -1778,11 +1781,11 @@ export class ComissoesComponent implements OnInit, OnDestroy {
   }
 
   private getUnavailableLocalSuperiorIds(): Set<string> {
-    const idsIndisponiveis = new Set<string>();
-    if (!this.editingLocalId) {
-      return idsIndisponiveis;
-    }
+    return this.editingLocalId ? this.getLocalAndDescendantIds(this.editingLocalId) : new Set<string>();
+  }
 
+  private getLocalAndDescendantIds(localId: string): Set<string> {
+    const ids = new Set<string>();
     const locaisPorSuperior = new Map<string, Local[]>();
     this.locaisDaComissaoEmEdicao.forEach((local) => {
       if (!local.localSuperiorId) {
@@ -1794,17 +1797,17 @@ export class ComissoesComponent implements OnInit, OnDestroy {
       locaisPorSuperior.set(local.localSuperiorId, subordinados);
     });
 
-    const adicionarIndisponiveis = (localId: string): void => {
-      if (idsIndisponiveis.has(localId)) {
+    const adicionarLocal = (id: string): void => {
+      if (ids.has(id)) {
         return;
       }
 
-      idsIndisponiveis.add(localId);
-      (locaisPorSuperior.get(localId) ?? []).forEach((local) => adicionarIndisponiveis(local.id));
+      ids.add(id);
+      (locaisPorSuperior.get(id) ?? []).forEach((local) => adicionarLocal(local.id));
     };
 
-    adicionarIndisponiveis(this.editingLocalId);
-    return idsIndisponiveis;
+    adicionarLocal(localId);
+    return ids;
   }
 
   searchLocalAddress(): void {
