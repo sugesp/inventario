@@ -2,7 +2,7 @@ import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/co
 import { ActivatedRoute, Router } from '@angular/router';
 import jsQR from 'jsqr';
 import { ToastrService } from 'ngx-toastr';
-import { finalize } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 import { AuthService } from '../../auth/auth.service';
 import { ConsultaPublicaBem } from '../../contracts/item-inventariado.model';
 import { ItemInventariadoService } from '../../contracts/item-inventariado.service';
@@ -85,6 +85,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
   private scannerFrameId: number | null = null;
   private scannerDetector: InstanceType<NonNullable<typeof window.BarcodeDetector>> | null = null;
   private scannerCanvas: HTMLCanvasElement | null = null;
+  private manualLookupSubscription?: Subscription;
 
   constructor(
     readonly authService: AuthService,
@@ -106,6 +107,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.closeScanner();
+    this.manualLookupSubscription?.unsubscribe();
   }
 
   get canUseLiveScanner(): boolean {
@@ -314,7 +316,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
   }
 
   addManualItem(): void {
-    if (this.isReadOnly) {
+    if (this.isReadOnly || this.consultaEmAndamento) {
       return;
     }
 
@@ -323,7 +325,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.itemPendente = {
+    const item: TransferenciaItem = {
       id: crypto.randomUUID(),
       tombamentoNovo: this.formatTombamentoValue(this.manualItem.tombamento),
       tombamentoAntigo: this.manualItem.tombamentoAntigo.trim(),
@@ -331,7 +333,9 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
       condicao: this.manualItem.condicao || 'SERVÍVEL',
       observacao: this.manualItem.observacao.trim(),
     };
-    this.manualModalOpen = false;
+    if (this.adicionarItem(item)) {
+      this.closeManualModal();
+    }
   }
 
   removeItem(index: number): void {
@@ -396,7 +400,12 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
 
   closeManualModal(): void {
     this.manualModalOpen = false;
-    this.manualItem = this.createEmptyDraftItem();
+    this.resetManualItem();
+  }
+
+  resetManualItem(): void {
+    this.manualLookupSubscription?.unsubscribe();
+    this.manualItem = { ...this.createEmptyDraftItem(), condicao: '' };
     this.manualLookupMessage = '';
   }
 
@@ -409,16 +418,20 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.itens.some((item) => item.tombamentoNovo && item.tombamentoNovo === this.itemPendente?.tombamentoNovo && item.descricao === this.itemPendente?.descricao)) {
-      this.toastr.info('Esse item já foi adicionado à transferência.');
-      this.itemPendente = null;
-      return;
-    }
-
-    this.itens.push(this.itemPendente);
+    this.adicionarItem(this.itemPendente);
     this.itemPendente = null;
     this.manualItem = this.createEmptyDraftItem();
+  }
+
+  private adicionarItem(novoItem: TransferenciaItem): boolean {
+    if (this.itens.some((item) => item.tombamentoNovo && item.tombamentoNovo === novoItem.tombamentoNovo && item.descricao === novoItem.descricao)) {
+      this.toastr.info('Esse item já foi adicionado à transferência.');
+      return false;
+    }
+
+    this.itens.push(novoItem);
     this.codeReadMessage = 'Item adicionado à transferência.';
+    return true;
   }
 
   cancelarItemPendente(): void {
@@ -454,7 +467,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
 
     this.consultaEmAndamento = true;
     this.manualLookupMessage = 'Consultando dados do item...';
-    this.itemInventariadoService.consultarResumoPublico(digits)
+    this.manualLookupSubscription = this.itemInventariadoService.consultarResumoPublico(digits)
       .pipe(finalize(() => {
         this.consultaEmAndamento = false;
       }))

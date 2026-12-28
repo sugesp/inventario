@@ -529,6 +529,7 @@
         <div class="col-12">
           <label class="form-label">Condição</label>
           <select class="form-select" [(ngModel)]="manualItem.condicao">
+            <option value="">Selecione a condição</option>
             <option *ngFor="let condicao of condicaoOptions" [value]="condicao">{{ condicao }}</option>
           </select>
         </div>
@@ -544,7 +545,8 @@
 
     <div class="scanner-footer manual-modal-footer">
       <button class="btn btn-outline-secondary w-100" type="button" (click)="closeManualModal()">Cancelar</button>
-      <button class="btn btn-primary w-100" type="button" (click)="addManualItem()" [disabled]="consultaEmAndamento">Ver resumo para confirmar</button>
+      <button class="btn btn-outline-secondary w-100" type="button" (click)="resetManualItem()">Resetar</button>
+      <button class="btn btn-primary w-100" type="button" (click)="addManualItem()" [disabled]="consultaEmAndamento">Adicionar item</button>
     </div>
   </div>
 </div>
