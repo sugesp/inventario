@@ -142,10 +142,18 @@
   gap: 8px;
 }
 
-.situacao-badge {
+.responsavel-listagem {
+  display: block;
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transferencia-badge {
   display: inline-flex;
   align-items: center;
-  padding: 5px 9px;
+  padding: 3px 8px;
   border-radius: 999px;
   background: #eef2f6;
   color: #526579;
@@ -162,6 +170,21 @@
 .situacao-badge-devolvido {
   background: #e8f7ee;
   color: #187142;
+}
+
+.status-badge-pendente {
+  background: #fff4d8;
+  color: #73500c;
+}
+
+.status-badge-concluida {
+  background: #e8f7ee;
+  color: #187142;
+}
+
+.status-badge-cancelada {
+  background: #fcebec;
+  color: #9b2533;
 }
 
 .modal-backdrop-custom {

@@ -164,22 +164,6 @@
   white-space: pre-wrap;
 }
 
-.transfer-history {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid #e4eaf1;
-}
-
-.transfer-history h4 {
-  margin: 0 0 8px;
-  color: #21384f;
-  font-size: 1rem;
-}
-
-.transfer-history-facts {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
 .transfer-item {
   padding: 12px 0;
   border-bottom: 1px solid #e4eaf1;

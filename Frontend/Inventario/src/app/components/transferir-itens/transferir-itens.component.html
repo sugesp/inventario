@@ -121,27 +121,6 @@
       <textarea id="observacao-transferencia" class="form-control" rows="2" [(ngModel)]="form.observacao"></textarea>
     </div>
 
-    <div class="transfer-history" *ngIf="transferenciaAtual">
-      <h4>Histórico</h4>
-      <dl class="transfer-facts transfer-history-facts">
-        <div>
-          <dt>Criado por</dt>
-          <dd>{{ transferenciaAtual.criadoPorUsuarioNome || '-' }}</dd>
-        </div>
-        <div>
-          <dt>Criado em</dt>
-          <dd>{{ transferenciaAtual.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd>
-        </div>
-        <div *ngIf="transferenciaAtual.finalizadoPorUsuarioNome">
-          <dt>Finalizado por</dt>
-          <dd>{{ transferenciaAtual.finalizadoPorUsuarioNome }}</dd>
-        </div>
-        <div *ngIf="transferenciaAtual.updatedAt">
-          <dt>Atualizado em</dt>
-          <dd>{{ transferenciaAtual.updatedAt | date:'dd/MM/yyyy HH:mm' }}</dd>
-        </div>
-      </dl>
-    </div>
   </section>
 
   <section class="step-card" *ngIf="!loading">

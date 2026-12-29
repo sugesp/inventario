@@ -77,12 +77,27 @@
         </thead>
         <tbody>
           <tr *ngFor="let transferencia of paginatedTransferencias">
-            <td>{{ transferencia.unidadeAdministrativaDestinoSigla ? (transferencia.unidadeAdministrativaDestinoSigla + ' - ' + transferencia.unidadeAdministrativaDestinoNome) : (transferencia.unidadeAdministrativaDestinoNome || '-') }}</td>
-            <td>{{ transferencia.responsavelDestino || '-' }}</td>
-            <td>{{ transferencia.status || '-' }}</td>
+            <td [attr.title]="transferencia.unidadeAdministrativaDestinoNome || null">
+              {{ transferencia.unidadeAdministrativaDestinoSigla || '-' }}
+            </td>
+            <td>
+              <span class="responsavel-listagem" [attr.title]="transferencia.responsavelDestino || null">
+                {{ transferencia.responsavelDestino || '-' }}
+              </span>
+            </td>
             <td>
               <span
-                class="situacao-badge"
+                class="transferencia-badge"
+                [class.status-badge-pendente]="transferencia.status === 'PENDENTE'"
+                [class.status-badge-concluida]="isConcluida(transferencia.status)"
+                [class.status-badge-cancelada]="transferencia.status === 'CANCELADA'"
+              >
+                {{ transferencia.status || '-' }}
+              </span>
+            </td>
+            <td>
+              <span
+                class="transferencia-badge"
                 [class.situacao-badge-cedido]="transferencia.situacao === 'CEDIDO'"
                 [class.situacao-badge-devolvido]="transferencia.situacao === 'DEVOLVIDO'"
               >
