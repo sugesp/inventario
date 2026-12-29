@@ -47,7 +47,6 @@ interface UnidadeDestinoOption extends SearchableSelectOption {
   value: string;
 }
 
-type TransferenciaStep = 'dados' | 'itens' | 'resumo';
 
 @Component({
   selector: 'app-transferir-itens',
@@ -64,7 +63,6 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
   @ViewChild('identificationInput') identificationInput?: ElementRef<HTMLInputElement>;
 
   transferenciaId: string | null = null;
-  currentStep: TransferenciaStep = 'dados';
   loading = false;
   saving = false;
   scannerOpen = false;
@@ -135,10 +133,6 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
 
   get canSave(): boolean {
     return !this.isReadOnly && !!this.form.unidadeAdministrativaDestinoId && !!this.form.responsavelDestino.trim() && this.itens.length > 0;
-  }
-
-  get canAdvanceToItens(): boolean {
-    return !!this.form.unidadeAdministrativaDestinoId;
   }
 
   get isConcluida(): boolean {
@@ -359,34 +353,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
     this.itens = [];
     this.codeReadMessage = '';
     this.scannerMessage = '';
-    this.currentStep = 'dados';
     this.closeScanner();
-  }
-
-  goToDadosStep(): void {
-    this.currentStep = 'dados';
-  }
-
-  goToItensStep(): void {
-    if (this.isReadOnly) {
-      return;
-    }
-
-    if (!this.canAdvanceToItens) {
-      this.toastr.warning('Selecione a unidade administrativa de destino para continuar.');
-      return;
-    }
-
-    this.currentStep = 'itens';
-  }
-
-  goToResumoStep(): void {
-    if (this.itens.length === 0) {
-      this.toastr.warning('Adicione ao menos um item antes de continuar.');
-      return;
-    }
-
-    this.currentStep = 'resumo';
   }
 
   openManualModal(): void {
@@ -515,7 +482,6 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
         this.saving = false;
         this.transferenciaId = transferencia.id;
         this.applyTransferencia(transferencia);
-        this.currentStep = 'resumo';
         this.toastr.success('Transferência salva com sucesso.');
         this.router.navigate(isCreating ? ['/transferencias'] : ['/transferencias', transferencia.id]);
       },
@@ -594,7 +560,6 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
       observacao: transferencia.observacao,
     };
     this.itens = transferencia.itens.map((item) => ({ ...item }));
-    this.currentStep = this.isReadOnly || this.itens.length > 0 ? 'resumo' : 'dados';
   }
 
   private toPayload(): TransferenciaPayload {

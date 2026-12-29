@@ -28,40 +28,16 @@
         </a>
       </div>
     </div>
-    <p class="hero-copy">
-      {{ isReadOnly ? 'Consulte os dados da transferência concluída e os itens transferidos.' : 'Monte a transferência em etapas: defina o destino, adicione os itens e salve.' }}
-    </p>
-  </section>
-
-  <section class="step-card transfer-navigation-card" *ngIf="!loading && !isReadOnly">
-    <div class="transfer-steps">
-      <button type="button" class="transfer-step-tab" [class.is-active]="currentStep === 'dados'" (click)="goToDadosStep()">
-        <span>1</span>
-        <strong>Dados</strong>
-      </button>
-      <button type="button" class="transfer-step-tab" [class.is-active]="currentStep === 'itens'" [disabled]="isReadOnly" (click)="goToItensStep()">
-        <span>2</span>
-        <strong>Itens</strong>
-      </button>
-      <button type="button" class="transfer-step-tab" [class.is-active]="currentStep === 'resumo'" (click)="goToResumoStep()">
-        <span>3</span>
-        <strong>Resumo</strong>
-      </button>
-    </div>
   </section>
 
   <ng-container *ngIf="loading" [ngTemplateOutlet]="loadingTransferencia"></ng-container>
 
-  <section class="step-card" *ngIf="!loading && currentStep === 'dados'">
+  <section class="step-card" *ngIf="!loading">
     <div class="step-head">
-      <span class="step-number">1</span>
-      <div>
-        <h3>Dados da transferência</h3>
-        <p>Informe o destino e os responsáveis pela transferência.</p>
-      </div>
+      <h3>Dados da transferência</h3>
     </div>
 
-    <div class="row g-3">
+    <div class="row g-3" *ngIf="!isReadOnly">
       <div class="col-md-6">
         <label class="form-label">Unidade administrativa de destino</label>
         <app-searchable-select
@@ -79,8 +55,8 @@
         <input id="responsavel-destino" class="form-control" [(ngModel)]="form.responsavelDestino" maxlength="200" [readonly]="isReadOnly" />
       </div>
       <div class="col-md-6">
-        <label class="form-label">Situação da transferência</label>
-        <select class="form-select" [(ngModel)]="form.situacao" [disabled]="isReadOnly">
+        <label class="form-label" for="situacao-transferencia">Situação da transferência</label>
+        <select id="situacao-transferencia" class="form-select" [(ngModel)]="form.situacao" [disabled]="isReadOnly">
           <option *ngFor="let situacao of situacaoOptions" [value]="situacao">{{ situacao }}</option>
         </select>
       </div>
@@ -101,31 +77,71 @@
       </div>
     </div>
 
-    <div class="step-actions" *ngIf="!isReadOnly">
-      <button class="btn btn-primary" type="button" (click)="goToItensStep()" [disabled]="!canAdvanceToItens">
-        Continuar para os itens
-      </button>
+    <div class="summary-overview mt-3" *ngIf="transferenciaAtual">
+      <ng-container *ngIf="isReadOnly">
+        <div class="summary-overview-card">
+          <span class="summary-overview-label">Destino</span>
+          <strong>{{ unidadeSelecionada ? (unidadeSelecionada.sigla + ' - ' + unidadeSelecionada.nome) : (transferenciaAtual.unidadeAdministrativaDestinoNome || '-') }}</strong>
+        </div>
+        <div class="summary-overview-card">
+          <span class="summary-overview-label">{{ form.situacao === 'DEVOLVIDO' ? 'Responsável pelo recebimento' : 'Responsável' }}</span>
+          <strong>{{ form.responsavelDestino || '-' }}</strong>
+        </div>
+        <div class="summary-overview-card" *ngIf="form.situacao === 'DEVOLVIDO'">
+          <span class="summary-overview-label">Responsável pela devolução</span>
+          <strong>{{ form.responsavelDevolucao || '-' }}</strong>
+        </div>
+        <div class="summary-overview-card" *ngIf="form.situacao === 'CEDIDO'">
+          <span class="summary-overview-label">Gerente/Coordenador</span>
+          <strong>{{ form.gerenteCoordenador || '-' }}</strong>
+        </div>
+        <div class="summary-overview-card">
+          <span class="summary-overview-label">Situação</span>
+          <strong>{{ form.situacao }}</strong>
+        </div>
+      </ng-container>
+      <div class="summary-overview-card">
+        <span class="summary-overview-label">Criado por</span>
+        <strong>{{ transferenciaAtual.criadoPorUsuarioNome || '-' }}</strong>
+      </div>
+      <div class="summary-overview-card" *ngIf="transferenciaAtual.finalizadoPorUsuarioNome">
+        <span class="summary-overview-label">Finalizado por</span>
+        <strong>{{ transferenciaAtual.finalizadoPorUsuarioNome }}</strong>
+      </div>
+      <div class="summary-overview-card">
+        <span class="summary-overview-label">Criado em</span>
+        <strong>{{ transferenciaAtual.createdAt | date:'dd/MM/yyyy HH:mm' }}</strong>
+      </div>
+      <div class="summary-overview-card" *ngIf="transferenciaAtual.updatedAt">
+        <span class="summary-overview-label">Atualizado em</span>
+        <strong>{{ transferenciaAtual.updatedAt | date:'dd/MM/yyyy HH:mm' }}</strong>
+      </div>
+      <div class="summary-overview-card" *ngIf="isReadOnly">
+        <span class="summary-overview-label">ID SEI do termo</span>
+        <strong>{{ transferenciaAtual.idSeiTermo || '-' }}</strong>
+      </div>
+      <div class="summary-overview-card" *ngIf="isReadOnly">
+        <span class="summary-overview-label">Data da entrega</span>
+        <strong>{{ (transferenciaAtual.dataEntrega | date:'dd/MM/yyyy') || '-' }}</strong>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <label class="form-label" for="observacao-transferencia">Observação geral</label>
+      <textarea id="observacao-transferencia" class="form-control" rows="2" [(ngModel)]="form.observacao" [readonly]="isReadOnly"></textarea>
     </div>
   </section>
 
-  <section class="step-card" *ngIf="!loading && currentStep === 'itens'">
-    <div class="transfer-destination-inline transfer-destination-inline-outside" *ngIf="unidadeSelecionada">
-      <div>
-        <span class="selected-local-label">Destino selecionado</span>
-        <strong>{{ unidadeSelecionada.sigla }} - {{ unidadeSelecionada.nome }}</strong>
-        <small>{{ form.responsavelDestino || 'Responsável não informado' }}</small>
-      </div>
-      <button class="btn btn-outline-secondary btn-sm transfer-destination-button" type="button" *ngIf="!isReadOnly" (click)="goToDadosStep()">
-        <i class="fa-solid fa-right-left" aria-hidden="true"></i>
-        <span>Alterar</span>
-      </button>
-    </div>
-
+  <section class="step-card" *ngIf="!loading">
     <div class="step-head">
-      <span class="step-number">2</span>
-      <div>
-        <h3>Adicionar os itens</h3>
-        <p>Leia o QR code do patrimônio ou informe os dados manualmente.</p>
+      <h3>Itens da transferência</h3>
+      <div class="capture-choice-grid" *ngIf="!isReadOnly">
+        <button class="btn btn-primary capture-choice-button" type="button" (click)="startQrFlow()" [disabled]="readingCode || scannerStarting || consultaEmAndamento">
+          {{ scannerStarting ? 'Abrindo câmera...' : 'Ler QR code' }}
+        </button>
+        <button class="btn btn-outline-secondary capture-choice-button" type="button" (click)="openManualModal()" [disabled]="consultaEmAndamento">
+          Inserir manualmente
+        </button>
       </div>
     </div>
 
@@ -138,21 +154,12 @@
       (change)="onIdentificationPhotoSelected($event)"
     />
 
-    <div class="capture-choice-grid" *ngIf="!isReadOnly">
-      <button class="btn btn-primary capture-choice-button" type="button" (click)="startQrFlow()" [disabled]="readingCode || scannerStarting || consultaEmAndamento">
-        {{ scannerStarting ? 'Abrindo câmera...' : 'Ler QR code' }}
-      </button>
-      <button class="btn btn-outline-secondary capture-choice-button" type="button" (click)="openManualModal()" [disabled]="consultaEmAndamento">
-        Inserir manualmente
-      </button>
-    </div>
-
     <div class="scan-feedback" *ngIf="consultaEmAndamento">Consultando dados do item...</div>
     <div class="scan-feedback" *ngIf="!consultaEmAndamento && codeReadMessage">{{ codeReadMessage }}</div>
     <div class="scan-feedback" *ngIf="scannerMessage">{{ scannerMessage }}</div>
 
     <div class="transfer-confirm-card" *ngIf="itemPendente">
-      <span class="selected-local-label">Resumo para confirmação</span>
+      <span class="selected-local-label">Confirme o item lido</span>
       <div class="summary-card transfer-summary-card">
         <div>
           <strong>Tombamento novo</strong>
@@ -179,85 +186,6 @@
       <div class="step-actions">
         <button class="btn btn-outline-secondary" type="button" (click)="cancelarItemPendente()">Cancelar</button>
         <button class="btn btn-primary" type="button" (click)="confirmarAdicionarItemPendente()">Adicionar item</button>
-      </div>
-    </div>
-
-    <div class="scan-feedback" *ngIf="itens.length > 0">
-      {{ itens.length }} item(ns) adicionado(s) à transferência.
-    </div>
-
-    <div class="step-footer-actions" *ngIf="!isReadOnly">
-      <button class="btn btn-standard-danger" type="button" (click)="resetTransferencia()">Limpar transferência</button>
-      <button class="btn btn-outline-secondary" type="button" (click)="goToDadosStep()">Etapa anterior</button>
-      <button class="btn btn-primary" type="button" (click)="goToResumoStep()" [disabled]="itens.length === 0">
-        Continuar para o resumo
-      </button>
-    </div>
-  </section>
-
-  <section class="step-card" *ngIf="!loading && currentStep === 'resumo'">
-    <div class="step-head">
-      <span class="step-number" *ngIf="!isReadOnly">3</span>
-      <div>
-        <h3>{{ isReadOnly ? 'Resumo da transferência' : 'Resumo dos itens' }}</h3>
-        <p *ngIf="!isReadOnly">Confira os itens adicionados. A conclusão será feita posteriormente pela listagem.</p>
-        <p *ngIf="isReadOnly">Consulte os dados da entrega e os itens transferidos.</p>
-      </div>
-    </div>
-
-    <div class="summary-shell">
-      <div class="summary-overview">
-        <div class="summary-overview-card">
-          <span class="summary-overview-label">Destino</span>
-          <strong>{{ unidadeSelecionada ? (unidadeSelecionada.sigla + ' - ' + unidadeSelecionada.nome) : '-' }}</strong>
-        </div>
-        <div class="summary-overview-card">
-          <span class="summary-overview-label">{{ form.situacao === 'DEVOLVIDO' ? 'Responsável pelo recebimento' : 'Responsável' }}</span>
-          <strong>{{ form.responsavelDestino || '-' }}</strong>
-        </div>
-        <div class="summary-overview-card" *ngIf="form.situacao === 'DEVOLVIDO'">
-          <span class="summary-overview-label">Responsável pela devolução</span>
-          <strong>{{ form.responsavelDevolucao || '-' }}</strong>
-        </div>
-        <div class="summary-overview-card" *ngIf="form.situacao === 'CEDIDO'">
-          <span class="summary-overview-label">Gerente/Coordenador</span>
-          <strong>{{ form.gerenteCoordenador || '-' }}</strong>
-        </div>
-        <div class="summary-overview-card">
-          <span class="summary-overview-label">Situação</span>
-          <strong>{{ form.situacao }}</strong>
-        </div>
-        <div class="summary-overview-card" *ngIf="transferenciaAtual">
-          <span class="summary-overview-label">Criado por</span>
-          <strong>{{ transferenciaAtual.criadoPorUsuarioNome || '-' }}</strong>
-        </div>
-        <div class="summary-overview-card" *ngIf="transferenciaAtual?.finalizadoPorUsuarioNome">
-          <span class="summary-overview-label">Finalizado por</span>
-          <strong>{{ transferenciaAtual?.finalizadoPorUsuarioNome }}</strong>
-        </div>
-        <div class="summary-overview-card" *ngIf="transferenciaAtual">
-          <span class="summary-overview-label">Criado em</span>
-          <strong>{{ transferenciaAtual.createdAt | date:'dd/MM/yyyy HH:mm' }}</strong>
-        </div>
-        <div class="summary-overview-card" *ngIf="transferenciaAtual?.updatedAt">
-          <span class="summary-overview-label">Atualizado em</span>
-          <strong>{{ transferenciaAtual?.updatedAt | date:'dd/MM/yyyy HH:mm' }}</strong>
-        </div>
-        <div class="summary-overview-card" *ngIf="isReadOnly">
-          <span class="summary-overview-label">ID SEI do termo</span>
-          <strong>{{ transferenciaAtual?.idSeiTermo || '-' }}</strong>
-        </div>
-        <div class="summary-overview-card" *ngIf="isReadOnly">
-          <span class="summary-overview-label">Data da entrega</span>
-          <strong>{{ transferenciaAtual?.dataEntrega | date:'dd/MM/yyyy' }}</strong>
-        </div>
-      </div>
-
-      <div class="summary-card transfer-summary-card summary-form-card">
-        <div class="summary-card-full">
-          <label class="form-label">Observação geral</label>
-          <textarea class="form-control summary-observacao" rows="2" [(ngModel)]="form.observacao" [readonly]="isReadOnly"></textarea>
-        </div>
       </div>
     </div>
 
@@ -311,13 +239,19 @@
       </div>
     </div>
 
-    <div class="step-actions" *ngIf="!isReadOnly">
-      <button class="btn btn-outline-secondary" type="button" (click)="goToItensStep()">Etapa anterior</button>
-      <button class="btn btn-primary btn-filled" type="button" (click)="save()" [disabled]="saving || !canSave">
-        {{ saving ? 'Salvando...' : 'Salvar' }}
+  </section>
+
+  <footer class="step-card transfer-actions" *ngIf="!loading && !isReadOnly">
+    <p class="scan-feedback" id="transfer-save-note">
+      {{ canSave ? 'Após salvar, conclua a transferência pela listagem.' : 'Para salvar, selecione o destino, informe o responsável e adicione ao menos um item.' }}
+    </p>
+    <div class="transfer-action-buttons">
+      <button class="btn btn-standard-danger" type="button" (click)="resetTransferencia()" [disabled]="saving || consultaEmAndamento">Limpar transferência</button>
+      <button class="btn btn-primary btn-filled" type="button" (click)="save()" [disabled]="saving || !canSave" aria-describedby="transfer-save-note">
+        {{ saving ? 'Salvando...' : 'Salvar transferência' }}
       </button>
     </div>
-  </section>
+  </footer>
 </div>
 
 <ng-template #loadingTransferencia>
