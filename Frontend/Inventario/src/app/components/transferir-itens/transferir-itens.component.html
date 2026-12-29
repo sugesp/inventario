@@ -78,64 +78,69 @@
       </div>
     </div>
 
-    <div class="summary-overview mt-3" *ngIf="transferenciaAtual">
-      <ng-container *ngIf="isReadOnly">
-        <div class="summary-overview-card">
-          <span class="summary-overview-label">Destino</span>
-          <strong>{{ unidadeSelecionada ? (unidadeSelecionada.sigla + ' - ' + unidadeSelecionada.nome) :
-            (transferenciaAtual.unidadeAdministrativaDestinoNome || '-') }}</strong>
+    <ng-container *ngIf="isReadOnly">
+      <dl class="transfer-facts" *ngIf="transferenciaAtual">
+        <div>
+          <dt>Destino</dt>
+          <dd>{{ unidadeSelecionada ? (unidadeSelecionada.sigla + ' - ' + unidadeSelecionada.nome) :
+            (transferenciaAtual.unidadeAdministrativaDestinoNome || '-') }}</dd>
         </div>
-        <div class="summary-overview-card">
-          <span class="summary-overview-label">{{ form.situacao === 'DEVOLVIDO' ? 'Responsável pelo recebimento' :
-            'Responsável' }}</span>
-          <strong>{{ form.responsavelDestino || '-' }}</strong>
+        <div>
+          <dt>Situação</dt>
+          <dd>{{ form.situacao }}</dd>
         </div>
-        <div class="summary-overview-card" *ngIf="form.situacao === 'DEVOLVIDO'">
-          <span class="summary-overview-label">Responsável pela devolução</span>
-          <strong>{{ form.responsavelDevolucao || '-' }}</strong>
+        <div>
+          <dt>Data da entrega</dt>
+          <dd>{{ (transferenciaAtual.dataEntrega | date:'dd/MM/yyyy') || '-' }}</dd>
         </div>
-        <div class="summary-overview-card" *ngIf="form.situacao === 'CEDIDO'">
-          <span class="summary-overview-label">Gerente/Coordenador</span>
-          <strong>{{ form.gerenteCoordenador || '-' }}</strong>
+        <div>
+          <dt>{{ form.situacao === 'DEVOLVIDO' ? 'Responsável pelo recebimento' : 'Responsável' }}</dt>
+          <dd>{{ form.responsavelDestino || '-' }}</dd>
         </div>
-        <div class="summary-overview-card">
-          <span class="summary-overview-label">Situação</span>
-          <strong>{{ form.situacao }}</strong>
+        <div *ngIf="form.situacao === 'DEVOLVIDO'">
+          <dt>Responsável pela devolução</dt>
+          <dd>{{ form.responsavelDevolucao || '-' }}</dd>
         </div>
-      </ng-container>
-      <div class="summary-overview-card">
-        <span class="summary-overview-label">Criado por</span>
-        <strong>{{ transferenciaAtual.criadoPorUsuarioNome || '-' }}</strong>
-      </div>
-      <div class="summary-overview-card" *ngIf="transferenciaAtual.finalizadoPorUsuarioNome">
-        <span class="summary-overview-label">Finalizado por</span>
-        <strong>{{ transferenciaAtual.finalizadoPorUsuarioNome }}</strong>
-      </div>
-      <div class="summary-overview-card">
-        <span class="summary-overview-label">Criado em</span>
-        <strong>{{ transferenciaAtual.createdAt | date:'dd/MM/yyyy HH:mm' }}</strong>
-      </div>
-      <div class="summary-overview-card" *ngIf="transferenciaAtual.updatedAt">
-        <span class="summary-overview-label">Atualizado em</span>
-        <strong>{{ transferenciaAtual.updatedAt | date:'dd/MM/yyyy HH:mm' }}</strong>
-      </div>
-      <div class="summary-overview-card" *ngIf="isReadOnly">
-        <span class="summary-overview-label">ID SEI do termo</span>
-        <strong>{{ transferenciaAtual.idSeiTermo || '-' }}</strong>
-      </div>
-      <div class="summary-overview-card" *ngIf="isReadOnly">
-        <span class="summary-overview-label">Data da entrega</span>
-        <strong>{{ (transferenciaAtual.dataEntrega | date:'dd/MM/yyyy') || '-' }}</strong>
-      </div>
-      <div class="summary-overview-card summary-observacao" *ngIf="isReadOnly">
-        <span class="summary-overview-label">Observação geral</span>
-        <p>{{ (form.observacao || '').trim() || 'Sem observação' }}</p>
-      </div>
-    </div>
+        <div *ngIf="form.situacao === 'CEDIDO'">
+          <dt>Gerente/Coordenador</dt>
+          <dd>{{ form.gerenteCoordenador || '-' }}</dd>
+        </div>
+        <div>
+          <dt>ID SEI do termo</dt>
+          <dd>{{ transferenciaAtual.idSeiTermo || '-' }}</dd>
+        </div>
+        <div class="transfer-observation">
+          <dt>Observação geral</dt>
+          <dd>{{ (form.observacao || '').trim() || 'Sem observação' }}</dd>
+        </div>
+      </dl>
+    </ng-container>
 
     <div class="mt-3" *ngIf="!isReadOnly">
       <label class="form-label" for="observacao-transferencia">Observação geral</label>
       <textarea id="observacao-transferencia" class="form-control" rows="2" [(ngModel)]="form.observacao"></textarea>
+    </div>
+
+    <div class="transfer-history" *ngIf="transferenciaAtual">
+      <h4>Histórico</h4>
+      <dl class="transfer-facts transfer-history-facts">
+        <div>
+          <dt>Criado por</dt>
+          <dd>{{ transferenciaAtual.criadoPorUsuarioNome || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Criado em</dt>
+          <dd>{{ transferenciaAtual.createdAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+        <div *ngIf="transferenciaAtual.finalizadoPorUsuarioNome">
+          <dt>Finalizado por</dt>
+          <dd>{{ transferenciaAtual.finalizadoPorUsuarioNome }}</dd>
+        </div>
+        <div *ngIf="transferenciaAtual.updatedAt">
+          <dt>Atualizado em</dt>
+          <dd>{{ transferenciaAtual.updatedAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+      </dl>
     </div>
   </section>
 
