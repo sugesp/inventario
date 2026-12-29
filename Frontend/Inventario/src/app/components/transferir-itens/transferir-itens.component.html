@@ -124,11 +124,15 @@
         <span class="summary-overview-label">Data da entrega</span>
         <strong>{{ (transferenciaAtual.dataEntrega | date:'dd/MM/yyyy') || '-' }}</strong>
       </div>
+      <div class="summary-overview-card summary-observacao" *ngIf="isReadOnly">
+        <span class="summary-overview-label">Observação geral</span>
+        <p>{{ (form.observacao || '').trim() || 'Sem observação' }}</p>
+      </div>
     </div>
 
-    <div class="mt-3">
+    <div class="mt-3" *ngIf="!isReadOnly">
       <label class="form-label" for="observacao-transferencia">Observação geral</label>
-      <textarea id="observacao-transferencia" class="form-control" rows="2" [(ngModel)]="form.observacao" [readonly]="isReadOnly"></textarea>
+      <textarea id="observacao-transferencia" class="form-control" rows="2" [(ngModel)]="form.observacao"></textarea>
     </div>
   </section>
 

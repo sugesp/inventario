@@ -152,6 +152,16 @@
   background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
 }
 
+.summary-observacao {
+  grid-column: 1 / -1;
+}
+
+.summary-observacao p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .summary-overview-label {
   color: #5a7692;
   text-transform: uppercase;
