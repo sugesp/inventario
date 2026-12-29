@@ -47,6 +47,7 @@ public class TransferenciaService : ITransferenciaService
             UnidadeAdministrativaDestinoId = dto.UnidadeAdministrativaDestinoId,
             CriadoPorUsuarioId = usuarioAutenticadoId,
             ResponsavelDestino = dto.ResponsavelDestino.Trim(),
+            ResponsavelDevolucao = ResponsavelDaDevolucao(dto.Situacao, dto.ResponsavelDevolucao),
             GerenteCoordenador = GerenteCoordenadorDaCedencia(dto.Situacao, dto.GerenteCoordenador),
             IdSeiTermo = string.Empty,
             DataEntrega = null,
@@ -87,6 +88,9 @@ public class TransferenciaService : ITransferenciaService
 
         entity.UnidadeAdministrativaDestinoId = dto.UnidadeAdministrativaDestinoId;
         entity.ResponsavelDestino = dto.ResponsavelDestino.Trim();
+        entity.ResponsavelDevolucao = ResponsavelDaDevolucao(
+            dto.Situacao,
+            dto.ResponsavelDevolucao ?? entity.ResponsavelDevolucao);
         entity.GerenteCoordenador = GerenteCoordenadorDaCedencia(
             dto.Situacao,
             dto.GerenteCoordenador ?? entity.GerenteCoordenador);
@@ -243,6 +247,11 @@ public class TransferenciaService : ITransferenciaService
             throw new InvalidOperationException("O nome do gerente/coordenador deve possuir no máximo 200 caracteres.");
         }
 
+        if (ResponsavelDaDevolucao(dto.Situacao, dto.ResponsavelDevolucao)?.Length > 200)
+        {
+            throw new InvalidOperationException("O nome do responsável pela devolução deve possuir no máximo 200 caracteres.");
+        }
+
         if (dto.Itens.Count == 0)
         {
             throw new InvalidOperationException("Adicione ao menos um item à transferência.");
@@ -294,6 +303,7 @@ public class TransferenciaService : ITransferenciaService
             FinalizadoPorUsuarioId = entity.FinalizadoPorUsuarioId,
             FinalizadoPorUsuarioNome = entity.FinalizadoPorUsuario?.Nome ?? string.Empty,
             ResponsavelDestino = entity.ResponsavelDestino,
+            ResponsavelDevolucao = entity.ResponsavelDevolucao,
             GerenteCoordenador = entity.GerenteCoordenador,
             IdSeiTermo = entity.IdSeiTermo,
             DataEntrega = entity.DataEntrega,
@@ -342,6 +352,13 @@ public class TransferenciaService : ITransferenciaService
     private static bool IsConcluida(string? status)
     {
         return string.Equals(NormalizeStatus(status), StatusConcluida, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string? ResponsavelDaDevolucao(string situacao, string? nome)
+    {
+        return NormalizeSituacao(situacao) == "DEVOLVIDO" && !string.IsNullOrWhiteSpace(nome)
+            ? nome.Trim()
+            : null;
     }
 
     private static string? GerenteCoordenadorDaCedencia(string situacao, string? nome)

@@ -938,6 +938,10 @@ namespace Persistence.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("varchar(2000)");
 
+                    b.Property<string>("ResponsavelDevolucao")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
                     b.Property<string>("ResponsavelDestino")
                         .IsRequired()
                         .HasMaxLength(200)

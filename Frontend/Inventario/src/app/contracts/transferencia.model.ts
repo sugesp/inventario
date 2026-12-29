@@ -18,6 +18,7 @@ export interface Transferencia {
   finalizadoPorUsuarioNome?: string | null;
   responsavelDestino: string;
   gerenteCoordenador?: string | null;
+  responsavelDevolucao?: string | null;
   idSeiTermo: string;
   dataEntrega?: string | null;
   status: string;
@@ -40,6 +41,7 @@ export interface TransferenciaPayload {
   unidadeAdministrativaDestinoId: string;
   responsavelDestino: string;
   gerenteCoordenador?: string;
+  responsavelDevolucao?: string;
   idSeiTermo: string;
   dataEntrega?: string | null;
   status: string;

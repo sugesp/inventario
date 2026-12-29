@@ -12,6 +12,7 @@ public class TransferenciaDto
     public string FinalizadoPorUsuarioNome { get; set; } = string.Empty;
     public string ResponsavelDestino { get; set; } = string.Empty;
     public string? GerenteCoordenador { get; set; }
+    public string? ResponsavelDevolucao { get; set; }
     public string IdSeiTermo { get; set; } = string.Empty;
     public DateTime? DataEntrega { get; set; }
     public string Status { get; set; } = string.Empty;

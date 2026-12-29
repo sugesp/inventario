@@ -57,7 +57,7 @@
       <span class="step-number">1</span>
       <div>
         <h3>Dados da transferência</h3>
-        <p>Informe o destino e, se desejar, o responsável pelo recebimento.</p>
+        <p>Informe o destino e os responsáveis pela transferência.</p>
       </div>
     </div>
 
@@ -75,14 +75,18 @@
         ></app-searchable-select>
       </div>
       <div class="col-md-6">
-        <label class="form-label">Responsável</label>
-        <input class="form-control" [(ngModel)]="form.responsavelDestino" placeholder="Opcional" [readonly]="isReadOnly" />
+        <label class="form-label" for="responsavel-destino">{{ form.situacao === 'DEVOLVIDO' ? 'Responsável pelo recebimento' : 'Responsável' }}</label>
+        <input id="responsavel-destino" class="form-control" [(ngModel)]="form.responsavelDestino" maxlength="200" [readonly]="isReadOnly" />
       </div>
       <div class="col-md-6">
         <label class="form-label">Situação da transferência</label>
         <select class="form-select" [(ngModel)]="form.situacao" [disabled]="isReadOnly">
           <option *ngFor="let situacao of situacaoOptions" [value]="situacao">{{ situacao }}</option>
         </select>
+      </div>
+      <div class="col-md-6" *ngIf="form.situacao === 'DEVOLVIDO'">
+        <label class="form-label" for="responsavel-devolucao">Responsável pela devolução (quem entrega o bem)</label>
+        <input id="responsavel-devolucao" class="form-control" [(ngModel)]="form.responsavelDevolucao" maxlength="200" [readonly]="isReadOnly" />
       </div>
       <div class="col-md-6" *ngIf="form.situacao === 'CEDIDO'">
         <label class="form-label" for="gerente-coordenador">Gerente/Coordenador</label>
@@ -208,8 +212,12 @@
           <strong>{{ unidadeSelecionada ? (unidadeSelecionada.sigla + ' - ' + unidadeSelecionada.nome) : '-' }}</strong>
         </div>
         <div class="summary-overview-card">
-          <span class="summary-overview-label">Responsável</span>
+          <span class="summary-overview-label">{{ form.situacao === 'DEVOLVIDO' ? 'Responsável pelo recebimento' : 'Responsável' }}</span>
           <strong>{{ form.responsavelDestino || '-' }}</strong>
+        </div>
+        <div class="summary-overview-card" *ngIf="form.situacao === 'DEVOLVIDO'">
+          <span class="summary-overview-label">Responsável pela devolução</span>
+          <strong>{{ form.responsavelDevolucao || '-' }}</strong>
         </div>
         <div class="summary-overview-card" *ngIf="form.situacao === 'CEDIDO'">
           <span class="summary-overview-label">Gerente/Coordenador</span>
@@ -424,16 +432,16 @@
     <p style="text-align: center;"><strong>TERMO DE DEVOLUÇÃO DE BEM PATRIMONIAL</strong></p>
     <p style="text-align: justify;">
       Eu, <ng-container *ngTemplateOutlet="recebedor"></ng-container>,
-      <ng-container *ngTemplateOutlet="cargoRecebedor"></ng-container>, firmo o presente TERMO DE DEVOLUÇÃO,
+      da unidade <ng-container *ngTemplateOutlet="unidadeRecebedora"></ng-container>, firmo o presente TERMO DE DEVOLUÇÃO,
       em sinal de anuência, declarando que recebi os bens relacionados abaixo nas condições indicadas.
     </p>
     <table border="1" cellpadding="5" style="width: 100%; border-collapse: collapse;">
       <thead>
         <tr>
-          <td colspan="5"><strong>RESPONSÁVEL PELA DEVOLUÇÃO:</strong> <strong style="background-color: #fff3b0;">[Nome de quem devolveu]</strong></td>
+          <td colspan="5"><strong>RESPONSÁVEL PELA DEVOLUÇÃO:</strong> <ng-container *ngTemplateOutlet="devolvente"></ng-container></td>
         </tr>
         <tr>
-          <td colspan="5"><strong>SECRETARIA:</strong> <strong style="background-color: #fff3b0;">[Secretaria ou unidade que devolveu]</strong></td>
+          <td colspan="5"><strong>SECRETARIA OU UNIDADE DE ORIGEM:</strong> <strong style="background-color: #fff3b0;">[Secretaria ou unidade que devolveu]</strong></td>
         </tr>
         <tr>
           <th scope="col">Item</th>
@@ -453,13 +461,17 @@
         </tr>
       </tbody>
     </table>
-    <p>Afirmo ter verificado, antes da entrega, o estado de conservação de cada bem, conforme indicado na tabela.</p>
+    <p>Afirmo ter verificado, no recebimento, o estado de conservação de cada bem, conforme indicado na tabela.</p>
     <p *ngIf="transferencia.observacao"><strong>Observação geral:</strong> {{ transferencia.observacao }}</p>
     <p style="text-align: right;">Porto Velho, data e hora do sistema.</p>
-    <p>Atenciosamente,</p>
     <p style="text-align: center;">
       <strong><ng-container *ngTemplateOutlet="recebedor"></ng-container></strong><br />
-      <ng-container *ngTemplateOutlet="cargoRecebedor"></ng-container>
+      Responsável pelo recebimento<br />
+      <ng-container *ngTemplateOutlet="unidadeRecebedora"></ng-container>
+    </p>
+    <p style="text-align: center;">
+      <strong><ng-container *ngTemplateOutlet="devolvente"></ng-container></strong><br />
+      Responsável pela devolução
     </p>
     <hr />
     <p style="font-size: 10pt;">
@@ -472,7 +484,14 @@
     <ng-container *ngIf="transferencia.responsavelDestino; else recebedorPendente">{{ transferencia.responsavelDestino }}</ng-container>
     <ng-template #recebedorPendente><strong style="background-color: #fff3b0;">[Nome de quem recebeu]</strong></ng-template>
   </ng-template>
-  <ng-template #cargoRecebedor><strong style="background-color: #fff3b0;">[Cargo e unidade de quem recebeu]</strong></ng-template>
+  <ng-template #devolvente>
+    <ng-container *ngIf="transferencia.responsavelDevolucao; else devolventePendente">{{ transferencia.responsavelDevolucao }}</ng-container>
+    <ng-template #devolventePendente><strong style="background-color: #fff3b0;">[Nome de quem devolveu]</strong></ng-template>
+  </ng-template>
+  <ng-template #unidadeRecebedora>
+    <ng-container *ngIf="transferencia.unidadeAdministrativaDestinoNome; else unidadeRecebedoraPendente">{{ transferencia.unidadeAdministrativaDestinoNome }}</ng-container>
+    <ng-template #unidadeRecebedoraPendente><strong style="background-color: #fff3b0;">[Unidade de quem recebeu]</strong></ng-template>
+  </ng-template>
   <footer class="cautela-dialog-bar">
     <small>Após copiar o termo, preencha os campos destacados entre colchetes no SEI.</small>
     <button class="btn btn-primary" type="button" (click)="copiarTermo(termoDevolucao)">Copiar para o SEI</button>
