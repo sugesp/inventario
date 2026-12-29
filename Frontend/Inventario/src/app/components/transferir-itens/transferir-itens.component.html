@@ -193,51 +193,57 @@
       Nenhum item foi adicionado à transferência.
     </div>
 
-    <div class="transfer-items-grid" *ngIf="itens.length > 0">
-      <div class="transfer-item-card" *ngFor="let item of itens; let i = index">
-        <div class="transfer-item-header">
-          <div class="transfer-item-title-block">
-            <span class="transfer-item-index">Item {{ i + 1 }}</span>
+    <ul class="transfer-items-list" *ngIf="itens.length > 0">
+      <li class="transfer-item" *ngFor="let item of itens; let i = index">
+        <div class="transfer-item-line">
+          <div class="transfer-item-content">
             <strong>{{ item.descricao || 'Sem descrição' }}</strong>
-            <div class="transfer-item-tags">
-              <span class="transfer-item-tag">{{ item.tombamentoNovo || 'Sem tombamento' }}</span>
+            <div class="transfer-item-meta">
+              <span>Tombamento: {{ item.tombamentoNovo || '—' }}</span>
+              <span>Antigo: {{ item.tombamentoAntigo || '—' }}</span>
+              <span>Condição: {{ item.condicao || '—' }}</span>
+              <span *ngIf="item.observacao">Observação: {{ item.observacao }}</span>
             </div>
           </div>
-          <button class="btn btn-standard-danger transfer-item-remove" type="button" *ngIf="!isReadOnly" (click)="removeItem(i)">Remover</button>
+          <div class="transfer-item-actions" *ngIf="!isReadOnly">
+            <button class="btn btn-outline-secondary btn-sm" type="button"
+              [attr.aria-expanded]="itemEmEdicao === item"
+              [attr.aria-label]="(itemEmEdicao === item ? 'Fechar edição do item ' : 'Editar item ') + (i + 1)"
+              (click)="itemEmEdicao = itemEmEdicao === item ? null : item">
+              {{ itemEmEdicao === item ? 'Fechar edição' : 'Editar' }}
+            </button>
+            <button class="btn btn-standard-danger btn-sm" type="button"
+              [attr.aria-label]="'Remover item ' + (i + 1)" (click)="removeItem(i)">Remover</button>
+          </div>
         </div>
 
-        <div class="transfer-item-row transfer-item-row-compact">
-          <div class="transfer-item-field transfer-item-field-sm">
-            <label class="form-label">Tombamento novo</label>
-            <input class="form-control" [(ngModel)]="item.tombamentoNovo" [readonly]="isReadOnly" />
+        <div class="row g-2 mt-2" *ngIf="!isReadOnly && itemEmEdicao === item">
+          <div class="col-sm-6 col-xl-4">
+            <label class="form-label" [for]="'item-tombamento-' + i">Tombamento novo</label>
+            <input class="form-control" [id]="'item-tombamento-' + i" [(ngModel)]="item.tombamentoNovo" />
           </div>
-          <div class="transfer-item-field transfer-item-field-lg">
-            <label class="form-label">Descrição</label>
-            <input class="form-control" [(ngModel)]="item.descricao" [readonly]="isReadOnly" />
+          <div class="col-sm-6 col-xl-4">
+            <label class="form-label" [for]="'item-tombamento-antigo-' + i">Tombamento antigo</label>
+            <input class="form-control" [id]="'item-tombamento-antigo-' + i" [ngModel]="item.tombamentoAntigo"
+              (ngModelChange)="onTombamentoAntigoChange(item, $event)" />
           </div>
-          <div class="transfer-item-field transfer-item-field-sm">
-            <label class="form-label">Condição</label>
-            <select class="form-select" [(ngModel)]="item.condicao" [disabled]="isReadOnly">
+          <div class="col-sm-6 col-xl-4">
+            <label class="form-label" [for]="'item-condicao-' + i">Condição</label>
+            <select class="form-select" [id]="'item-condicao-' + i" [(ngModel)]="item.condicao">
               <option *ngFor="let condicao of condicaoOptions" [value]="condicao">{{ condicao }}</option>
             </select>
           </div>
-        </div>
-
-        <details class="transfer-item-details">
-          <summary>Ver detalhes</summary>
-          <div class="transfer-item-details-grid">
-            <div>
-              <label class="form-label">Tombamento antigo</label>
-              <input class="form-control" [(ngModel)]="item.tombamentoAntigo" [readonly]="isReadOnly" (ngModelChange)="onTombamentoAntigoChange(item, $event)" />
-            </div>
-            <div>
-              <label class="form-label">Observação</label>
-              <input class="form-control" [(ngModel)]="item.observacao" [readonly]="isReadOnly" />
-            </div>
+          <div class="col-md-6">
+            <label class="form-label" [for]="'item-descricao-' + i">Descrição</label>
+            <input class="form-control" [id]="'item-descricao-' + i" [(ngModel)]="item.descricao" />
           </div>
-        </details>
-      </div>
-    </div>
+          <div class="col-md-6">
+            <label class="form-label" [for]="'item-observacao-' + i">Observação</label>
+            <input class="form-control" [id]="'item-observacao-' + i" [(ngModel)]="item.observacao" />
+          </div>
+        </div>
+      </li>
+    </ul>
 
   </section>
 

@@ -76,6 +76,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
   manualItem: DraftItem = this.createEmptyDraftItem();
   form: TransferenciaForm = this.createEmptyForm();
   itens: TransferenciaItem[] = [];
+  itemEmEdicao: TransferenciaItem | null = null;
   itemPendente: TransferenciaItem | null = null;
   transferenciaAtual: Transferencia | null = null;
   manualModalOpen = false;
@@ -338,6 +339,9 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.itemEmEdicao === this.itens[index]) {
+      this.itemEmEdicao = null;
+    }
     this.itens.splice(index, 1);
   }
 
@@ -351,6 +355,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
     this.itemPendente = null;
     this.transferenciaAtual = null;
     this.itens = [];
+    this.itemEmEdicao = null;
     this.codeReadMessage = '';
     this.scannerMessage = '';
     this.closeScanner();
@@ -560,6 +565,7 @@ export class TransferirItensComponent implements OnInit, OnDestroy {
       observacao: transferencia.observacao,
     };
     this.itens = transferencia.itens.map((item) => ({ ...item }));
+    this.itemEmEdicao = null;
   }
 
   private toPayload(): TransferenciaPayload {
