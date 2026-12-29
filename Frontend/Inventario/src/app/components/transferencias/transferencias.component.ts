@@ -178,6 +178,10 @@ export class TransferenciasComponent implements OnInit {
     });
   }
 
+  primeiroNome(nome: string | null | undefined): string {
+    return nome?.trim().split(/\s+/, 1)[0] || '-';
+  }
+
   isConcluida(status: string | null | undefined): boolean {
     return this.normalize(status) === 'concluida';
   }

@@ -107,7 +107,9 @@
             <td>{{ transferencia.idSeiTermo || '-' }}</td>
             <td>{{ transferencia.dataEntrega ? (transferencia.dataEntrega | date:'dd/MM/yyyy') : '-' }}</td>
             <td>{{ transferencia.itens.length }}</td>
-            <td>{{ transferencia.criadoPorUsuarioNome || '-' }}</td>
+            <td [attr.title]="(transferencia.criadoPorUsuarioNome || '').trim() || null">
+              {{ primeiroNome(transferencia.criadoPorUsuarioNome) }}
+            </td>
             <td>{{ transferencia.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
             <td class="actions-cell">
               <div class="actions-cell-buttons">
