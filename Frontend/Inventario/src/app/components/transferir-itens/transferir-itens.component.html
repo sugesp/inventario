@@ -3,7 +3,8 @@
     <div class="hero-header">
       <div>
         <span class="list-header-eyebrow">Transferências</span>
-        <h2 class="list-header-title">{{ isReadOnly ? 'Detalhes da transferência' : (transferenciaId ? 'Editar transferência' : 'Nova transferência') }}</h2>
+        <h2 class="list-header-title">{{ isReadOnly ? 'Detalhes da transferência' : (transferenciaId ? 'Editar
+          transferência' : 'Nova transferência') }}</h2>
       </div>
       <div class="d-flex flex-wrap gap-2">
         <ng-container *ngIf="transferenciaParaTermo as transferencia">
@@ -13,13 +14,13 @@
           <dialog #dialogTermo class="cautela-dialog" aria-labelledby="termo-titulo">
             <header class="cautela-dialog-bar">
               <h3 id="termo-titulo" class="h5 mb-0">
-                {{ transferencia.situacao === 'DEVOLVIDO' ? 'Prévia do Termo de Devolução' : 'Prévia do Termo de Cautela' }}
+                {{ transferencia.situacao === 'DEVOLVIDO' ? 'Prévia do Termo de Devolução' : 'Prévia do Termo de
+                Cautela' }}
               </h3>
               <button class="btn-close" type="button" aria-label="Fechar" (click)="dialogTermo.close()"></button>
             </header>
             <ng-container
-              *ngTemplateOutlet="transferencia.situacao === 'DEVOLVIDO' ? modeloDevolucao : modeloCautela; context: { $implicit: transferencia }"
-            ></ng-container>
+              *ngTemplateOutlet="transferencia.situacao === 'DEVOLVIDO' ? modeloDevolucao : modeloCautela; context: { $implicit: transferencia }"></ng-container>
           </dialog>
         </ng-container>
         <a class="btn btn-outline-secondary" routerLink="/transferencias">
@@ -40,19 +41,24 @@
     <div class="row g-3" *ngIf="!isReadOnly">
       <div class="col-md-6">
         <label class="form-label">Unidade administrativa de destino</label>
-        <app-searchable-select
-          name="unidadeAdministrativaDestinoId"
-          [(ngModel)]="form.unidadeAdministrativaDestinoId"
-          [options]="unidadeDestinoOptions"
-          placeholder="Selecione"
-          searchPlaceholder="Pesquisar unidade de destino"
-          emptyOptionLabel="Selecione"
-          [disabled]="isReadOnly"
-        ></app-searchable-select>
+        <app-searchable-select name="unidadeAdministrativaDestinoId" [(ngModel)]="form.unidadeAdministrativaDestinoId"
+          [options]="unidadeDestinoOptions" placeholder="Selecione" searchPlaceholder="Pesquisar unidade de destino"
+          emptyOptionLabel="Selecione" [disabled]="isReadOnly"></app-searchable-select>
       </div>
       <div class="col-md-6">
-        <label class="form-label" for="responsavel-destino">{{ form.situacao === 'DEVOLVIDO' ? 'Responsável pelo recebimento' : 'Responsável' }}</label>
-        <input id="responsavel-destino" class="form-control" [(ngModel)]="form.responsavelDestino" maxlength="200" [readonly]="isReadOnly" />
+        <label class="form-label" for="responsavel-destino">{{ form.situacao === 'DEVOLVIDO' ? 'Responsável pelo
+          recebimento' : 'Responsável' }}</label>
+        <div [class.input-group]="form.situacao === 'DEVOLVIDO' && authService.session?.nome?.trim()">
+          <input id="responsavel-destino" class="form-control" [(ngModel)]="form.responsavelDestino" maxlength="200"
+            [readonly]="isReadOnly" />
+          <ng-container *ngIf="form.situacao === 'DEVOLVIDO'">
+            <button *ngIf="authService.session?.nome?.trim() as nome" class="btn btn-outline-primary" type="button"
+              title="Preencher com meu nome" aria-label="Preencher responsável pelo recebimento com meu nome"
+              (click)="form.responsavelDestino = nome">
+              <i class="fa-solid fa-user" aria-hidden="true"></i>
+            </button>
+          </ng-container>
+        </div>
       </div>
       <div class="col-md-6">
         <label class="form-label" for="situacao-transferencia">Situação da transferência</label>
@@ -61,19 +67,14 @@
         </select>
       </div>
       <div class="col-md-6" *ngIf="form.situacao === 'DEVOLVIDO'">
-        <label class="form-label" for="responsavel-devolucao">Responsável pela devolução (quem entrega o bem)</label>
-        <input id="responsavel-devolucao" class="form-control" [(ngModel)]="form.responsavelDevolucao" maxlength="200" [readonly]="isReadOnly" />
+        <label class="form-label" for="responsavel-devolucao">Responsável pela devolução</label>
+        <input id="responsavel-devolucao" class="form-control" [(ngModel)]="form.responsavelDevolucao" maxlength="200"
+          [readonly]="isReadOnly" />
       </div>
       <div class="col-md-6" *ngIf="form.situacao === 'CEDIDO'">
         <label class="form-label" for="gerente-coordenador">Gerente/Coordenador</label>
-        <input
-          id="gerente-coordenador"
-          class="form-control"
-          [(ngModel)]="form.gerenteCoordenador"
-          placeholder="Opcional"
-          maxlength="200"
-          [readonly]="isReadOnly"
-        />
+        <input id="gerente-coordenador" class="form-control" [(ngModel)]="form.gerenteCoordenador"
+          placeholder="Opcional" maxlength="200" [readonly]="isReadOnly" />
       </div>
     </div>
 
@@ -81,10 +82,12 @@
       <ng-container *ngIf="isReadOnly">
         <div class="summary-overview-card">
           <span class="summary-overview-label">Destino</span>
-          <strong>{{ unidadeSelecionada ? (unidadeSelecionada.sigla + ' - ' + unidadeSelecionada.nome) : (transferenciaAtual.unidadeAdministrativaDestinoNome || '-') }}</strong>
+          <strong>{{ unidadeSelecionada ? (unidadeSelecionada.sigla + ' - ' + unidadeSelecionada.nome) :
+            (transferenciaAtual.unidadeAdministrativaDestinoNome || '-') }}</strong>
         </div>
         <div class="summary-overview-card">
-          <span class="summary-overview-label">{{ form.situacao === 'DEVOLVIDO' ? 'Responsável pelo recebimento' : 'Responsável' }}</span>
+          <span class="summary-overview-label">{{ form.situacao === 'DEVOLVIDO' ? 'Responsável pelo recebimento' :
+            'Responsável' }}</span>
           <strong>{{ form.responsavelDestino || '-' }}</strong>
         </div>
         <div class="summary-overview-card" *ngIf="form.situacao === 'DEVOLVIDO'">
@@ -140,23 +143,19 @@
     <div class="step-head">
       <h3>Itens da transferência</h3>
       <div class="capture-choice-grid" *ngIf="!isReadOnly">
-        <button class="btn btn-primary capture-choice-button" type="button" (click)="startQrFlow()" [disabled]="readingCode || scannerStarting || consultaEmAndamento">
+        <button class="btn btn-primary capture-choice-button" type="button" (click)="startQrFlow()"
+          [disabled]="readingCode || scannerStarting || consultaEmAndamento">
           {{ scannerStarting ? 'Abrindo câmera...' : 'Ler QR code' }}
         </button>
-        <button class="btn btn-outline-secondary capture-choice-button" type="button" (click)="openManualModal()" [disabled]="consultaEmAndamento">
+        <button class="btn btn-outline-secondary capture-choice-button" type="button" (click)="openManualModal()"
+          [disabled]="consultaEmAndamento">
           Inserir manualmente
         </button>
       </div>
     </div>
 
-    <input
-      #identificationInput
-      class="d-none"
-      type="file"
-      accept="image/*"
-      [disabled]="readingCode"
-      (change)="onIdentificationPhotoSelected($event)"
-    />
+    <input #identificationInput class="d-none" type="file" accept="image/*" [disabled]="readingCode"
+      (change)="onIdentificationPhotoSelected($event)" />
 
     <div class="scan-feedback" *ngIf="consultaEmAndamento">Consultando dados do item...</div>
     <div class="scan-feedback" *ngIf="!consultaEmAndamento && codeReadMessage">{{ codeReadMessage }}</div>
@@ -210,14 +209,13 @@
             </div>
           </div>
           <div class="transfer-item-actions" *ngIf="!isReadOnly">
-            <button class="btn btn-outline-secondary btn-sm" type="button"
-              [attr.aria-expanded]="itemEmEdicao === item"
+            <button class="btn btn-outline-secondary btn-sm" type="button" [attr.aria-expanded]="itemEmEdicao === item"
               [attr.aria-label]="(itemEmEdicao === item ? 'Fechar edição do item ' : 'Editar item ') + (i + 1)"
               (click)="itemEmEdicao = itemEmEdicao === item ? null : item">
               {{ itemEmEdicao === item ? 'Fechar edição' : 'Editar' }}
             </button>
-            <button class="btn btn-standard-danger btn-sm" type="button"
-              [attr.aria-label]="'Remover item ' + (i + 1)" (click)="removeItem(i)">Remover</button>
+            <button class="btn btn-standard-danger btn-sm" type="button" [attr.aria-label]="'Remover item ' + (i + 1)"
+              (click)="removeItem(i)">Remover</button>
           </div>
         </div>
 
@@ -253,11 +251,14 @@
 
   <footer class="step-card transfer-actions" *ngIf="!loading && !isReadOnly">
     <p class="scan-feedback" id="transfer-save-note">
-      {{ canSave ? 'Após salvar, conclua a transferência pela listagem.' : 'Para salvar, selecione o destino, informe o responsável e adicione ao menos um item.' }}
+      {{ canSave ? 'Após salvar, conclua a transferência pela listagem.' : 'Para salvar, selecione o destino, informe o
+      responsável e adicione ao menos um item.' }}
     </p>
     <div class="transfer-action-buttons">
-      <button class="btn btn-standard-danger" type="button" (click)="resetTransferencia()" [disabled]="saving || consultaEmAndamento">Limpar transferência</button>
-      <button class="btn btn-primary btn-filled" type="button" (click)="save()" [disabled]="saving || !canSave" aria-describedby="transfer-save-note">
+      <button class="btn btn-standard-danger" type="button" (click)="resetTransferencia()"
+        [disabled]="saving || consultaEmAndamento">Limpar transferência</button>
+      <button class="btn btn-primary btn-filled" type="button" (click)="save()" [disabled]="saving || !canSave"
+        aria-describedby="transfer-save-note">
         {{ saving ? 'Salvando...' : 'Salvar transferência' }}
       </button>
     </div>
@@ -271,9 +272,11 @@
 </ng-template>
 
 <ng-template #modeloCautela let-transferencia>
-  <div #termoCautela class="cautela-dialog-body" style="font-family: Arial, sans-serif; font-size: 12pt; color: #000; line-height: 1.4; overflow-wrap: anywhere;">
+  <div #termoCautela class="cautela-dialog-body"
+    style="font-family: Arial, sans-serif; font-size: 12pt; color: #000; line-height: 1.4; overflow-wrap: anywhere;">
     <p style="text-align: center;">
-      <strong>TERMO DE CAUTELA PATRIMONIAL - ANO BASE {{ (transferencia.dataEntrega || transferencia.createdAt).slice(0, 4) }}</strong>
+      <strong>TERMO DE CAUTELA PATRIMONIAL - ANO BASE {{ (transferencia.dataEntrega || transferencia.createdAt).slice(0,
+        4) }}</strong>
     </p>
 
     <p style="text-align: center;"><strong>IDENTIFICAÇÃO DO TOMADOR E GUARDA DO BEM</strong></p>
@@ -282,17 +285,30 @@
         <tr>
           <th scope="row" style="text-align: left;">Nome completo</th>
           <td>
-            <ng-container *ngIf="transferencia.responsavelDestino; else nomeCompletoPendente">{{ transferencia.responsavelDestino }}</ng-container>
-            <ng-template #nomeCompletoPendente><strong style="background-color: #fff3b0;">[Nome completo]</strong></ng-template>
+            <ng-container *ngIf="transferencia.responsavelDestino; else nomeCompletoPendente">{{
+              transferencia.responsavelDestino }}</ng-container>
+            <ng-template #nomeCompletoPendente><strong style="background-color: #fff3b0;">[Nome
+                completo]</strong></ng-template>
           </td>
         </tr>
-        <tr><th scope="row" style="text-align: left;">CPF e matrícula</th><td><strong style="background-color: #fff3b0;">[CPF] / [Matrícula]</strong></td></tr>
-        <tr><th scope="row" style="text-align: left;">Telefone e e-mail</th><td><strong style="background-color: #fff3b0;">[Telefone] / [E-mail]</strong></td></tr>
+        <tr>
+          <th scope="row" style="text-align: left;">CPF e matrícula</th>
+          <td><strong style="background-color: #fff3b0;">[CPF] / [Matrícula]</strong></td>
+        </tr>
+        <tr>
+          <th scope="row" style="text-align: left;">Telefone e e-mail</th>
+          <td><strong style="background-color: #fff3b0;">[Telefone] / [E-mail]</strong></td>
+        </tr>
         <tr>
           <th scope="row" style="text-align: left;">Setor</th>
-          <td>{{ transferencia.unidadeAdministrativaDestinoSigla }}<ng-container *ngIf="transferencia.unidadeAdministrativaDestinoSigla && transferencia.unidadeAdministrativaDestinoNome"> - </ng-container>{{ transferencia.unidadeAdministrativaDestinoNome }}</td>
+          <td>{{ transferencia.unidadeAdministrativaDestinoSigla }}<ng-container
+              *ngIf="transferencia.unidadeAdministrativaDestinoSigla && transferencia.unidadeAdministrativaDestinoNome">
+              - </ng-container>{{ transferencia.unidadeAdministrativaDestinoNome }}</td>
         </tr>
-        <tr><th scope="row" style="text-align: left;">Localização</th><td><strong style="background-color: #fff3b0;">[Localização]</strong></td></tr>
+        <tr>
+          <th scope="row" style="text-align: left;">Localização</th>
+          <td><strong style="background-color: #fff3b0;">[Localização]</strong></td>
+        </tr>
       </tbody>
     </table>
 
@@ -315,28 +331,55 @@
           <td>{{ item.tombamentoAntigo || '—' }}</td>
           <td>{{ item.descricao || '—' }}</td>
           <td><strong style="background-color: #fff3b0;">[Nº de série]</strong></td>
-          <td>{{ item.condicao || '—' }}<ng-container *ngIf="item.observacao"> — {{ item.observacao }}</ng-container></td>
+          <td>{{ item.condicao || '—' }}<ng-container *ngIf="item.observacao"> — {{ item.observacao }}</ng-container>
+          </td>
         </tr>
       </tbody>
     </table>
     <p *ngIf="transferencia.observacao"><strong>Observação geral:</strong> {{ transferencia.observacao }}</p>
 
     <p><strong>RESPONSABILIDADE PELO USO DE BEM PATRIMONIAL</strong></p>
-    <p>Pelo presente instrumento, e na melhor forma do direito, o(a) tomador(a) acima qualificado(a) responsabiliza-se pela guarda, posse e uso do(s) bem(ns) relacionado(s) e identificado(s) neste termo, respondendo civil, criminal e administrativamente por eventuais danos causados diretamente à Administração ou a terceiros, decorrentes de culpa ou dolo, durante todo o período em que os mesmos estiverem sob sua guarda e utilização. Declara, ainda, ciência das seguintes condições:</p>
+    <p>Pelo presente instrumento, e na melhor forma do direito, o(a) tomador(a) acima qualificado(a) responsabiliza-se
+      pela guarda, posse e uso do(s) bem(ns) relacionado(s) e identificado(s) neste termo, respondendo civil, criminal e
+      administrativamente por eventuais danos causados diretamente à Administração ou a terceiros, decorrentes de culpa
+      ou dolo, durante todo o período em que os mesmos estiverem sob sua guarda e utilização. Declara, ainda, ciência
+      das seguintes condições:</p>
 
     <p><strong>CLÁUSULAS E CONDIÇÕES</strong></p>
     <ol>
-      <li><strong>Propriedade e Empréstimo</strong><br />O equipamento é cedido a título de empréstimo, sendo propriedade da Superintendência de Gestão de Gastos Públicos e Administrativos do Estado de Rondônia - SUGESP, sob gestão e controle dos setores de Gerência de Almoxarifado e Patrimônio (SUGESP-GAP) e a Gerência de Tecnologia da Informação - GTI (SUGESP-GTI).</li>
-      <li><strong>Comunicação em Caso de Roubo, Furto ou Extravio</strong><br />Em caso de roubo, furto ou extravio, o(a) tomador(a) deverá informar imediatamente à Gerência Administrativa e Financeira, providenciar boletim de ocorrência policial e encaminhá-lo à SUGESP-GAP e SUGESP-GTI, estando sujeito(a) à possibilidade de ressarcimento ao erário.</li>
-      <li><strong>Notificação em Caso de Danos</strong><br />Em caso de danos ao equipamento, o tomador deverá notificar a SUGESP-GTI que avaliará o dano para verificar se pode ser reparado ou se o bem deverá ser considerado inservível, bem como avaliará o valor a ser ressarcido, comunicando posteriormente e encaminhado a SUGESP-GAP, após ter passado por comissão temporária de avaliação.</li>
-      <li><strong>Devolução do Equipamento</strong><br />Quando o uso do equipamento não for mais necessário, ou em situações de desligamento desta Superintendência, o equipamento deverá ser devolvido à SUGESP-GTI em perfeito estado de conservação, considerando-se o tempo de uso e a depreciação e assinar o Termo de Devolução de Cautela.</li>
-      <li><strong>Devolução Temporária para Verificações</strong><br />A qualquer momento, poderá ser solicitada a devolução temporária do equipamento para que a SUGESP-GTI realize verificações e/ou atualizações de programas. Assim que a ação for concluída, o equipamento será devolvido.</li>
-      <li><strong>Uso de Softwares Autorizados</strong><br />Poderão ser utilizados neste equipamento apenas sistemas, programas ou quaisquer aplicativos que estejam em conformidade com as leis brasileiras e previamente autorizados e homologados pela Gerência de Tecnologia da Informação – GTI (SUGESP-GTI).</li>
-      <li><strong>Alterações no Hardware</strong><br />Nenhuma alteração no hardware do equipamento poderá ser realizada sem o envolvimento da SUGESP-GTI.</li>
+      <li><strong>Propriedade e Empréstimo</strong><br />O equipamento é cedido a título de empréstimo, sendo
+        propriedade da Superintendência de Gestão de Gastos Públicos e Administrativos do Estado de Rondônia - SUGESP,
+        sob gestão e controle dos setores de Gerência de Almoxarifado e Patrimônio (SUGESP-GAP) e a Gerência de
+        Tecnologia da Informação - GTI (SUGESP-GTI).</li>
+      <li><strong>Comunicação em Caso de Roubo, Furto ou Extravio</strong><br />Em caso de roubo, furto ou extravio,
+        o(a) tomador(a) deverá informar imediatamente à Gerência Administrativa e Financeira, providenciar boletim de
+        ocorrência policial e encaminhá-lo à SUGESP-GAP e SUGESP-GTI, estando sujeito(a) à possibilidade de
+        ressarcimento ao erário.</li>
+      <li><strong>Notificação em Caso de Danos</strong><br />Em caso de danos ao equipamento, o tomador deverá notificar
+        a SUGESP-GTI que avaliará o dano para verificar se pode ser reparado ou se o bem deverá ser considerado
+        inservível, bem como avaliará o valor a ser ressarcido, comunicando posteriormente e encaminhado a SUGESP-GAP,
+        após ter passado por comissão temporária de avaliação.</li>
+      <li><strong>Devolução do Equipamento</strong><br />Quando o uso do equipamento não for mais necessário, ou em
+        situações de desligamento desta Superintendência, o equipamento deverá ser devolvido à SUGESP-GTI em perfeito
+        estado de conservação, considerando-se o tempo de uso e a depreciação e assinar o Termo de Devolução de Cautela.
+      </li>
+      <li><strong>Devolução Temporária para Verificações</strong><br />A qualquer momento, poderá ser solicitada a
+        devolução temporária do equipamento para que a SUGESP-GTI realize verificações e/ou atualizações de programas.
+        Assim que a ação for concluída, o equipamento será devolvido.</li>
+      <li><strong>Uso de Softwares Autorizados</strong><br />Poderão ser utilizados neste equipamento apenas sistemas,
+        programas ou quaisquer aplicativos que estejam em conformidade com as leis brasileiras e previamente autorizados
+        e homologados pela Gerência de Tecnologia da Informação – GTI (SUGESP-GTI).</li>
+      <li><strong>Alterações no Hardware</strong><br />Nenhuma alteração no hardware do equipamento poderá ser realizada
+        sem o envolvimento da SUGESP-GTI.</li>
     </ol>
 
     <p><strong>DISPOSIÇÕES FINAIS</strong></p>
-    <p>O presente termo será assinado eletronicamente pelo tomador da cautela, pelo responsável da carga patrimonial do bem no sistema e-Estado e pelo responsável pela TI, com a finalidade de controle e autorização de sua saída, na data de entrega do(s) bem(ns), se houver necessidade de saída das dependências do Palácio Rio Madeira - PRM. Se o tomador que pleiteia o uso do bem fora das dependências da SUGESP for também o detentor de sua carga patrimonial, a autorização deve ser dada pelo gerente da área responsável pela gestão patrimonial. Na ocasião de devolução do(s) bem(ns), o presente termo será baixado.</p>
+    <p>O presente termo será assinado eletronicamente pelo tomador da cautela, pelo responsável da carga patrimonial do
+      bem no sistema e-Estado e pelo responsável pela TI, com a finalidade de controle e autorização de sua saída, na
+      data de entrega do(s) bem(ns), se houver necessidade de saída das dependências do Palácio Rio Madeira - PRM. Se o
+      tomador que pleiteia o uso do bem fora das dependências da SUGESP for também o detentor de sua carga patrimonial,
+      a autorização deve ser dada pelo gerente da área responsável pela gestão patrimonial. Na ocasião de devolução
+      do(s) bem(ns), o presente termo será baixado.</p>
     <p>Após conferência, declaro que recebi o(s) bem(ns) relacionado(s) nas condições descritas neste termo.</p>
     <p style="text-align: right;">Porto Velho, data e hora do sistema.</p>
     <p style="text-align: center;">
@@ -346,11 +389,14 @@
     </p>
     <p style="text-align: center;">
       <em><u>Servidor Responsável pela guarda do bem</u></em><br />
-      <strong *ngIf="transferencia.responsavelDestino; else servidorPendente">{{ transferencia.responsavelDestino | uppercase }}</strong>
+      <strong *ngIf="transferencia.responsavelDestino; else servidorPendente">{{ transferencia.responsavelDestino |
+        uppercase }}</strong>
       <ng-template #servidorPendente><strong style="background-color: #fff3b0;">[Nome]</strong></ng-template><br />
       <em>
         <strong style="background-color: #fff3b0;">[Cargo]</strong> SUGESP -
-        <ng-container *ngIf="(transferencia.unidadeAdministrativaDestinoSigla || transferencia.unidadeAdministrativaDestinoNome) as setor; else setorPendente">{{ setor }}</ng-container>
+        <ng-container
+          *ngIf="(transferencia.unidadeAdministrativaDestinoSigla || transferencia.unidadeAdministrativaDestinoNome) as setor; else setorPendente">{{
+          setor }}</ng-container>
         <ng-template #setorPendente><strong style="background-color: #fff3b0;">[Setor]</strong></ng-template>
       </em>
     </p>
@@ -367,20 +413,24 @@
 </ng-template>
 
 <ng-template #modeloDevolucao let-transferencia>
-  <div #termoDevolucao class="cautela-dialog-body" style="font-family: Arial, sans-serif; font-size: 12pt; color: #000; line-height: 1.4; overflow-wrap: anywhere;">
+  <div #termoDevolucao class="cautela-dialog-body"
+    style="font-family: Arial, sans-serif; font-size: 12pt; color: #000; line-height: 1.4; overflow-wrap: anywhere;">
     <p style="text-align: center;"><strong>TERMO DE DEVOLUÇÃO DE BEM PATRIMONIAL</strong></p>
     <p style="text-align: justify;">
       Eu, <ng-container *ngTemplateOutlet="recebedor"></ng-container>,
-      da unidade <ng-container *ngTemplateOutlet="unidadeRecebedora"></ng-container>, firmo o presente TERMO DE DEVOLUÇÃO,
+      da unidade <ng-container *ngTemplateOutlet="unidadeRecebedora"></ng-container>, firmo o presente TERMO DE
+      DEVOLUÇÃO,
       em sinal de anuência, declarando que recebi os bens relacionados abaixo nas condições indicadas.
     </p>
     <table border="1" cellpadding="5" style="width: 100%; border-collapse: collapse;">
       <thead>
         <tr>
-          <td colspan="5"><strong>RESPONSÁVEL PELA DEVOLUÇÃO:</strong> <ng-container *ngTemplateOutlet="devolvente"></ng-container></td>
+          <td colspan="5"><strong>RESPONSÁVEL PELA DEVOLUÇÃO:</strong> <ng-container
+              *ngTemplateOutlet="devolvente"></ng-container></td>
         </tr>
         <tr>
-          <td colspan="5"><strong>SECRETARIA OU UNIDADE DE ORIGEM:</strong> <strong style="background-color: #fff3b0;">[Secretaria ou unidade que devolveu]</strong></td>
+          <td colspan="5"><strong>SECRETARIA OU UNIDADE DE ORIGEM:</strong> <strong
+              style="background-color: #fff3b0;">[Secretaria ou unidade que devolveu]</strong></td>
         </tr>
         <tr>
           <th scope="col">Item</th>
@@ -396,7 +446,8 @@
           <td>{{ item.descricao || '—' }}</td>
           <td>{{ item.tombamentoNovo || '—' }}</td>
           <td>{{ item.tombamentoAntigo || '—' }}</td>
-          <td>{{ item.condicao || '—' }}<ng-container *ngIf="item.observacao"> — {{ item.observacao }}</ng-container></td>
+          <td>{{ item.condicao || '—' }}<ng-container *ngIf="item.observacao"> — {{ item.observacao }}</ng-container>
+          </td>
         </tr>
       </tbody>
     </table>
@@ -410,16 +461,22 @@
     </p>
   </div>
   <ng-template #recebedor>
-    <ng-container *ngIf="transferencia.responsavelDestino; else recebedorPendente">{{ transferencia.responsavelDestino }}</ng-container>
-    <ng-template #recebedorPendente><strong style="background-color: #fff3b0;">[Nome de quem recebeu]</strong></ng-template>
+    <ng-container *ngIf="transferencia.responsavelDestino; else recebedorPendente">{{ transferencia.responsavelDestino
+      }}</ng-container>
+    <ng-template #recebedorPendente><strong style="background-color: #fff3b0;">[Nome de quem
+        recebeu]</strong></ng-template>
   </ng-template>
   <ng-template #devolvente>
-    <ng-container *ngIf="transferencia.responsavelDevolucao; else devolventePendente">{{ transferencia.responsavelDevolucao }}</ng-container>
-    <ng-template #devolventePendente><strong style="background-color: #fff3b0;">[Nome de quem devolveu]</strong></ng-template>
+    <ng-container *ngIf="transferencia.responsavelDevolucao; else devolventePendente">{{
+      transferencia.responsavelDevolucao }}</ng-container>
+    <ng-template #devolventePendente><strong style="background-color: #fff3b0;">[Nome de quem
+        devolveu]</strong></ng-template>
   </ng-template>
   <ng-template #unidadeRecebedora>
-    <ng-container *ngIf="transferencia.unidadeAdministrativaDestinoNome; else unidadeRecebedoraPendente">{{ transferencia.unidadeAdministrativaDestinoNome }}</ng-container>
-    <ng-template #unidadeRecebedoraPendente><strong style="background-color: #fff3b0;">[Unidade de quem recebeu]</strong></ng-template>
+    <ng-container *ngIf="transferencia.unidadeAdministrativaDestinoNome; else unidadeRecebedoraPendente">{{
+      transferencia.unidadeAdministrativaDestinoNome }}</ng-container>
+    <ng-template #unidadeRecebedoraPendente><strong style="background-color: #fff3b0;">[Unidade de quem
+        recebeu]</strong></ng-template>
   </ng-template>
   <footer class="cautela-dialog-bar">
     <small>Após copiar o termo, preencha os campos destacados entre colchetes no SEI.</small>
@@ -464,11 +521,13 @@
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label">Tombamento novo</label>
-          <input class="form-control" [(ngModel)]="manualItem.tombamento" (blur)="onManualTombamentoBlur()" placeholder="000.000.000" />
+          <input class="form-control" [(ngModel)]="manualItem.tombamento" (blur)="onManualTombamentoBlur()"
+            placeholder="000.000.000" />
         </div>
         <div class="col-md-6">
           <label class="form-label">Tombamento antigo</label>
-          <input class="form-control" [(ngModel)]="manualItem.tombamentoAntigo" (ngModelChange)="manualItem.tombamentoAntigo = normalizeTombamentoAntigoValue($event)" />
+          <input class="form-control" [(ngModel)]="manualItem.tombamentoAntigo"
+            (ngModelChange)="manualItem.tombamentoAntigo = normalizeTombamentoAntigoValue($event)" />
         </div>
         <div class="col-12">
           <label class="form-label">Descrição</label>
@@ -494,7 +553,8 @@
     <div class="scanner-footer manual-modal-footer">
       <button class="btn btn-outline-secondary w-100" type="button" (click)="closeManualModal()">Cancelar</button>
       <button class="btn btn-outline-secondary w-100" type="button" (click)="resetManualItem()">Resetar</button>
-      <button class="btn btn-primary w-100" type="button" (click)="addManualItem()" [disabled]="consultaEmAndamento">Adicionar item</button>
+      <button class="btn btn-primary w-100" type="button" (click)="addManualItem()"
+        [disabled]="consultaEmAndamento">Adicionar item</button>
     </div>
   </div>
 </div>
