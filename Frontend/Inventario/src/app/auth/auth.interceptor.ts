@@ -31,7 +31,7 @@ export class AuthInterceptor implements HttpInterceptor {
           this.backendStatusService.markUnavailable();
         }
 
-        if (error.status === 401) {
+        if (error.status === 401 && token && token === this.authService.token) {
           this.authService.logout();
         }
 

@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { DestroyRef, Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, filter, fromEvent, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { PageParams, PagedResult } from '../shared/pagination.model';
 import { AuthResponse, AuthSession, ChangePasswordPayload, LoginPayload, PreRegisterPayload, RegisterPayload, UserSummary } from './auth.model';
@@ -12,13 +13,27 @@ export class AuthService {
   private readonly storageKey = 'inventario.auth';
   private readonly baseUrl = `${environment.apiBaseUrl}/auth`;
   private readonly sessionSubject = new BehaviorSubject<AuthSession | null>(this.readSession());
+  private expirationTimer?: number;
 
   readonly session$ = this.sessionSubject.asObservable();
 
   constructor(
     private readonly http: HttpClient,
-    private readonly router: Router
-  ) { }
+    private readonly router: Router,
+    destroyRef: DestroyRef
+  ) {
+    fromEvent<StorageEvent>(window, 'storage').pipe(
+      filter((event) => event.storageArea === localStorage && (event.key === this.storageKey || event.key === null)),
+      takeUntilDestroyed(destroyRef)
+    ).subscribe(() => this.syncSession());
+
+    fromEvent(window, 'focus').pipe(
+      takeUntilDestroyed(destroyRef)
+    ).subscribe(() => this.syncSession());
+
+    destroyRef.onDestroy(() => window.clearTimeout(this.expirationTimer));
+    this.scheduleExpiration();
+  }
 
   get session(): AuthSession | null {
     return this.sessionSubject.value;
@@ -162,6 +177,7 @@ export class AuthService {
   logout(redirectToAuth = true): void {
     localStorage.removeItem(this.storageKey);
     this.sessionSubject.next(null);
+    this.scheduleExpiration();
     if (redirectToAuth) {
       this.router.navigate(['/auth']);
     }
@@ -170,6 +186,48 @@ export class AuthService {
   private persistSession(response: AuthResponse): void {
     localStorage.setItem(this.storageKey, JSON.stringify(response));
     this.sessionSubject.next(response);
+    this.scheduleExpiration();
+  }
+
+  private scheduleExpiration(): void {
+    window.clearTimeout(this.expirationTimer);
+    if (!this.session) {
+      return;
+    }
+
+    const remaining = new Date(this.session.expiresAt).getTime() - Date.now();
+    // O navegador limita o atraso máximo de um temporizador a um inteiro de 32 bits.
+    this.expirationTimer = window.setTimeout(() => this.syncSession(), Math.min(remaining, 2_147_483_647));
+  }
+
+  private syncSession(): void {
+    const current = this.session;
+    if (!current) {
+      return;
+    }
+
+    const stored = this.readSession();
+    if (!stored) {
+      this.logout();
+      return;
+    }
+
+    if (stored.token !== current.token) {
+      const sameAccess = stored.userId === current.userId
+        && stored.mustChangePassword === current.mustChangePassword
+        && stored.permissoes.length === current.permissoes.length
+        && stored.permissoes.every((permission) => current.permissoes.includes(permission));
+
+      if (!sameAccess) {
+        // Reexecuta os guards e descarta os dados da conta anterior.
+        window.location.reload();
+        return;
+      }
+
+      this.sessionSubject.next(stored);
+    }
+
+    this.scheduleExpiration();
   }
 
   private readSession(): AuthSession | null {
@@ -180,7 +238,7 @@ export class AuthService {
 
     try {
       const session = JSON.parse(raw) as AuthSession;
-      if (new Date(session.expiresAt).getTime() <= Date.now()) {
+      if (!(new Date(session.expiresAt).getTime() > Date.now())) {
         localStorage.removeItem(this.storageKey);
         return null;
       }
