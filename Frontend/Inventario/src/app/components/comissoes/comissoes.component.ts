@@ -20,7 +20,7 @@ type ComissaoTab = 'resumo' | 'estatisticas' | 'membros' | 'locais' | 'laudos' |
 type RelatorioItensSemTombamentoTipo = 'eestado' | 'nenhum';
 type RelatorioComissaoTipo = 'geral' | 'local';
 type RelatorioFormato = 'pdf' | 'csv';
-type RelatorioEEstadoFiltro = 'todos' | 'lancado' | 'nao-lancado';
+type RelatorioEEstadoFiltro = 'todos' | 'lancado' | 'nao-lancado' | 'impedido';
 type RelatorioAlvo = 'comissao' | 'inconsistencias' | RelatorioItensSemTombamentoTipo;
 type ComissaoListType = 'inconsistencias' | 'sem-tombamento-eestado' | 'sem-tombamento' | 'excluidos' | 'correcoes-local';
 
@@ -1309,6 +1309,7 @@ export class ComissoesComponent implements OnInit, OnDestroy {
       this.relatorioEEstadoFiltro === 'todos'
       || (this.relatorioEEstadoFiltro === 'lancado' && item.lancadoEEstado)
       || (this.relatorioEEstadoFiltro === 'nao-lancado' && !item.lancadoEEstado)
+      || (this.relatorioEEstadoFiltro === 'impedido' && !item.lancadoEEstado && !!item.motivoImpedimentoEEstado)
     );
     if (itens.length === 0) {
       this.toastr.info('Nenhum item corresponde aos filtros selecionados para o relatório.');
@@ -1480,6 +1481,9 @@ export class ComissoesComponent implements OnInit, OnDestroy {
     }
     if (this.relatorioEEstadoFiltro === 'nao-lancado') {
       return 'Não lançado';
+    }
+    if (this.relatorioEEstadoFiltro === 'impedido') {
+      return 'Impedido';
     }
     return 'Todos';
   }

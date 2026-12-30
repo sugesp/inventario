@@ -793,6 +793,10 @@
             <input type="radio" name="relatorioEEstadoFiltro" value="nao-lancado" [(ngModel)]="relatorioEEstadoFiltro" />
             <span><strong>Não lançado</strong><small>Inclui somente os itens ainda não lançados no E-Estado.</small></span>
           </label>
+          <label class="report-type-option" [class.active]="relatorioEEstadoFiltro === 'impedido'">
+            <input type="radio" name="relatorioEEstadoFiltro" value="impedido" [(ngModel)]="relatorioEEstadoFiltro" />
+            <span><strong>Impedido</strong><small>Inclui somente os itens com impedimento de lançamento no E-Estado.</small></span>
+          </label>
         </div>
       </ng-container>
     </div>
