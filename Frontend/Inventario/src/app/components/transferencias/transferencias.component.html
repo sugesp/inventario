@@ -112,19 +112,39 @@
             </td>
             <td>{{ transferencia.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
             <td class="actions-cell">
-              <div class="actions-cell-buttons">
-                <a class="btn btn-sm btn-outline-primary" [routerLink]="['/transferencias', transferencia.id]">
-                  Detalhes
-                </a>
-                <button
-                  *ngIf="canConcluirTransferencia(transferencia)"
-                  class="btn btn-sm btn-success"
-                  type="button"
-                  (click)="openConclusaoModal(transferencia)"
-                >
-                  Concluir
-                </button>
-              </div>
+              <button
+                class="btn btn-sm btn-outline-primary dropdown-toggle"
+                type="button"
+                [cdkMenuTriggerFor]="acoes"
+                [attr.aria-label]="'Ações da transferência para ' + transferencia.unidadeAdministrativaDestinoNome"
+              >
+                Ações
+              </button>
+              <ng-template #acoes>
+                <div class="dropdown-menu show transferencias-menu" cdkMenu>
+                  <a class="dropdown-item" cdkMenuItem [routerLink]="['/transferencias', transferencia.id]">
+                    Detalhes
+                  </a>
+                  <button
+                    *ngIf="termoDialog.disponivel(transferencia)"
+                    class="dropdown-item"
+                    type="button"
+                    cdkMenuItem
+                    (cdkMenuItemTriggered)="termoDialog.abrir(transferencia)"
+                  >
+                    Termo sugerido
+                  </button>
+                  <button
+                    *ngIf="canConcluirTransferencia(transferencia)"
+                    class="dropdown-item"
+                    type="button"
+                    cdkMenuItem
+                    (cdkMenuItemTriggered)="openConclusaoModal(transferencia)"
+                  >
+                    Concluir
+                  </button>
+                </div>
+              </ng-template>
             </td>
           </tr>
         </tbody>
@@ -147,6 +167,8 @@
     </div>
   </section>
 </div>
+
+<app-termo-transferencia #termoDialog></app-termo-transferencia>
 
 <div class="modal-backdrop-custom" *ngIf="transferenciaParaConcluir"></div>
 <div

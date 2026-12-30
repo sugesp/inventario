@@ -1,5 +1,6 @@
 import { DEFAULT_CURRENCY_CODE, LOCALE_ID, NgModule } from '@angular/core';
 import { CommonModule, registerLocaleData } from '@angular/common';
+import { CdkMenuModule } from '@angular/cdk/menu';
 import localePt from '@angular/common/locales/pt';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -28,6 +29,7 @@ import { NotFoundComponent } from './components/not-found/not-found.component';
 import { SearchableSelectComponent } from './components/shared/searchable-select/searchable-select.component';
 import { TransferirItensComponent } from './components/transferir-itens/transferir-itens.component';
 import { TransferenciasComponent } from './components/transferencias/transferencias.component';
+import { TermoTransferenciaComponent } from './components/transferencias/termo-transferencia.component';
 import { UnidadesAdministrativasComponent } from './components/unidades-administrativas/unidades-administrativas.component';
 import { LoadingInterceptor } from './core/loading/loading.interceptor';
 import { CloseOnOutsideClickDirective } from './shared/close-on-outside-click.directive';
@@ -53,12 +55,14 @@ registerLocaleData(localePt);
     LaudosTecnicosComponent,
     TransferirItensComponent,
     TransferenciasComponent,
+    TermoTransferenciaComponent,
     UnidadesAdministrativasComponent,
     CloseOnOutsideClickDirective,
   ],
   imports: [
     BrowserModule,
     CommonModule,
+    CdkMenuModule,
     BrowserAnimationsModule,
     AppRoutingModule,
     FormsModule,
