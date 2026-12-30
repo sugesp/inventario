@@ -1356,6 +1356,7 @@ export class ComissoesComponent implements OnInit, OnDestroy {
     pdf.text(`Comissão ${this.comissaoEmEdicao.ano} | Presidente: ${this.comissaoEmEdicao.presidenteNome || '-'}`, margin, 20);
     pdf.text(`Gerado em: ${dataGeracao.toLocaleString('pt-BR')}`, margin, 25);
     const filtroEEstado = this.getRelatorioEEstadoFiltroLabel();
+    const incluirMotivoImpedimento = this.relatorioEEstadoFiltro === 'impedido';
     pdf.text(
       `Filtro E-Estado: ${filtroEEstado} | Locais: ${grupos.length} | Registros: ${itens.length}`,
       margin,
@@ -1394,6 +1395,9 @@ export class ComissoesComponent implements OnInit, OnDestroy {
           item.status || '-',
           item.estadoConservacao || '-',
           [
+            incluirMotivoImpedimento && item.motivoImpedimentoEEstado
+              ? `Motivo do impedimento: ${item.motivoImpedimentoEEstado}`
+              : '',
             item.justificativaInservivel ? `Justificativa: ${item.justificativaInservivel}` : '',
             item.observacao ? `Observação: ${item.observacao}` : '',
             item.latitude !== null && item.latitude !== undefined && item.longitude !== null && item.longitude !== undefined
@@ -1459,13 +1463,18 @@ export class ComissoesComponent implements OnInit, OnDestroy {
   }
 
   private gerarCsvComissao(itens: ItemInventariado[]): void {
+    const incluirMotivoImpedimento = this.relatorioEEstadoFiltro === 'impedido';
     const headers = ['Local', 'Tombamento novo', 'Tombamento antigo', 'Descrição', 'Classificação', 'Conservação', 'Justificativa', 'Observação', 'Latitude', 'Longitude', 'Precisão (m)', 'Fotos', 'Inventariado por', 'Data', 'Situação E-Estado'];
+    if (incluirMotivoImpedimento) {
+      headers.push('Motivo do impedimento');
+    }
     const rows = itens.map((item) => [
       item.localNome || '', item.tombamentoNovo || '', item.tombamentoAntigo || '', item.descricao || '',
       item.status || '', item.estadoConservacao || '', item.justificativaInservivel || '', item.observacao || '',
       item.latitude ?? '', item.longitude ?? '', item.precisaoLocalizacao ?? '', item.fotos.length,
       item.usuarioNome || '', this.formatReportDate(item.dataInventario),
       item.lancadoEEstado ? 'Lançado' : (item.motivoImpedimentoEEstado ? 'Impedido' : 'Pendente'),
+      ...(incluirMotivoImpedimento ? [item.motivoImpedimentoEEstado ?? ''] : []),
     ]);
     const local = this.relatorioTipo === 'local'
       ? this.locaisDaComissaoEmEdicao.find((item) => item.id === this.relatorioLocalId)
